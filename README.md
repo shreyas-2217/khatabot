@@ -91,7 +91,7 @@ service-role/pooled connection; the anon key cannot read anything.
 | Bot | Telegram Bot API webhook, inline keyboards |
 | Charts | Recharts |
 | Tests | Vitest, 45 synthetic fixtures, mocked AI/Telegram/DB |
-| CI | GitHub Actions: lint, type-check, tests with coverage |
+| CI | GitHub Actions: lint, type-check, coverage, build |
 | Hosting | Vercel Hobby + Vercel Cron |
 
 ## Local setup
@@ -146,6 +146,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm test` | 137 tests |
 | `npm run test:coverage` | Tests with coverage thresholds |
+| `npm run verify` | Lint, type-check, test, and build in one command |
 | `npm run db:migrate` | Apply `db/migrations/*.sql` |
 | `npm run telegram:set-webhook` | Register the webhook; `DRY_RUN=1` prints without calling |
 | `npm run gemini:smoke` | One real parse against Gemini |
@@ -181,10 +182,7 @@ inserted; never show a real shopkeeper's data in a demo.
 ## Testing and CI
 
 ```bash
-npm test
-npm run test:coverage
-npm run lint
-npm run typecheck
+npm run verify
 ```
 
 The AI, Telegram API, and database are mocked. `tests/fixtures/messages.json`
@@ -192,8 +190,8 @@ contains 45 synthetic English, Hindi, Kannada, transliteration, validation,
 clarification, and voice cases. Coverage thresholds cover `lib/parser/**`,
 `lib/dashboard/token.ts`, and `lib/summary/**`.
 
-GitHub Actions runs lint, type-check, and coverage on every push and pull
-request. No secrets are required in CI.
+GitHub Actions runs lint, type-check, coverage, and a production build on every
+push and pull request. No secrets are required in CI.
 
 ## Deploy
 
