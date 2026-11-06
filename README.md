@@ -123,7 +123,7 @@ All secrets are server-side only. There are no `NEXT_PUBLIC_` variables.
 | `TELEGRAM_WEBHOOK_SECRET` | Compared timing-safely with the Telegram secret header |
 | `GEMINI_API_KEY` | Google AI Studio key (billing off) |
 | `GEMINI_MODEL` | Model id, default `gemini-3.5-flash-lite` |
-| `DATABASE_URL` | Supabase pooled Postgres URL (port 6543) |
+| `DATABASE_URL` | Supabase pooled Postgres URL (port 6543, `sslmode=require`, password URL-encoded) |
 | `DASHBOARD_LINK_SECRET` | 32+ character HMAC key for dashboard links |
 | `CRON_SECRET` | Bearer secret required by `/api/cron/daily` |
 | `APP_URL` | Public HTTPS origin used in links and the webhook |

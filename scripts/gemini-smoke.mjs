@@ -102,15 +102,32 @@ if (!response.ok) {
 }
 
 const body = await response.json().catch(() => ({}));
-const text =
-  typeof body.output_text === "string"
-    ? body.output_text
-    : typeof body.text === "string"
-      ? body.text
-      : null;
+
+function extractOutputText(payload) {
+  if (payload == null || typeof payload !== "object") return null;
+  if (typeof payload.output_text === "string") return payload.output_text;
+  if (typeof payload.text === "string") return payload.text;
+
+  const queue = Object.values(payload);
+  while (queue.length > 0) {
+    const current = queue.shift();
+    if (current == null) continue;
+    if (Array.isArray(current)) {
+      queue.push(...current);
+      continue;
+    }
+    if (typeof current === "object") {
+      if (current.type === "text" && typeof current.text === "string") return current.text;
+      queue.push(...Object.values(current));
+    }
+  }
+  return null;
+}
+
+const text = extractOutputText(body);
 
 if (!text) {
-  console.error("No output_text in the Gemini response.");
+  console.error("No text content in the Gemini response.");
   process.exit(1);
 }
 

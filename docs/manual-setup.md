@@ -29,7 +29,9 @@ on any of them.
 1. Create a project at [supabase.com](https://supabase.com) on the free plan.
 2. Open **Project Settings → Database → Connection string**.
 3. Choose the **pooled** connection (port `6543`) and copy the URI. Replace the
-   password placeholder with the database password.
+   password placeholder with the database password. URL-encode reserved
+   characters (`@` → `%40`, `#` → `%23`, `?` → `%3F`) and keep
+   `?sslmode=require` at the end.
 4. Put it in `DATABASE_URL`. The app uses `prepare: false`, which is required
    for the transaction pooler.
 5. Run the migration from your machine:

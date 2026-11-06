@@ -39,7 +39,7 @@ git log --stat
    | `TELEGRAM_WEBHOOK_SECRET` | 32+ characters, also sent to Telegram |
    | `GEMINI_API_KEY` | Billing off |
    | `GEMINI_MODEL` | `gemini-3.5-flash-lite` |
-   | `DATABASE_URL` | Supabase pooled URI, port 6543 |
+   | `DATABASE_URL` | Supabase pooled URI, port 6543, `?sslmode=require`; URL-encode `@` as `%40` in the password |
    | `DASHBOARD_LINK_SECRET` | 32+ characters |
    | `CRON_SECRET` | 32+ characters |
    | `APP_URL` | `https://<project>.vercel.app`, no trailing slash |
