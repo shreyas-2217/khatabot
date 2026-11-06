@@ -1,0 +1,342 @@
+[
+  {
+    "id": "en-sale-simple",
+    "message": "5 biscuit packets sold 50 rupees",
+    "language": "en",
+    "ai": { "language": "en", "entries": [{ "type": "sale", "item": "biscuit", "quantity": 5, "amount": 50 }] },
+    "expected": { "kind": "ready", "entries": [{ "type": "sale", "item": "biscuit", "quantity": 5, "amount": 50, "partyName": null, "note": null }], "transcript": null }
+  },
+  {
+    "id": "en-expense-simple",
+    "message": "bought rice 2000",
+    "language": "en",
+    "ai": { "language": "en", "entries": [{ "type": "expense", "item": "rice", "quantity": null, "amount": 2000 }] },
+    "expected": { "kind": "ready", "entries": [{ "type": "expense", "item": "rice", "quantity": null, "amount": 2000, "partyName": null, "note": null }], "transcript": null }
+  },
+  {
+    "id": "en-multi-entry",
+    "message": "sold 2 tea 20 and 1 soap 30",
+    "language": "en",
+    "ai": { "language": "en", "entries": [{ "type": "sale", "item": "tea", "quantity": 2, "amount": 20 }, { "type": "sale", "item": "soap", "quantity": 1, "amount": 30 }] },
+    "expected": { "kind": "ready", "entries": [{ "type": "sale", "item": "tea", "quantity": 2, "amount": 20, "partyName": null, "note": null }, { "type": "sale", "item": "soap", "quantity": 1, "amount": 30, "partyName": null, "note": null }], "transcript": null }
+  },
+  {
+    "id": "en-decimal-quantity",
+    "message": "sold 1.5 kg sugar 90 rupees",
+    "language": "en",
+    "ai": { "language": "en", "entries": [{ "type": "sale", "item": "sugar", "quantity": 1.5, "amount": 90 }] },
+    "expected": { "kind": "ready", "entries": [{ "type": "sale", "item": "sugar", "quantity": 1.5, "amount": 90, "partyName": null, "note": null }], "transcript": null }
+  },
+  {
+    "id": "en-comma-amount",
+    "message": "sold oil for 1,200",
+    "language": "en",
+    "ai": { "language": "en", "entries": [{ "type": "sale", "item": "oil", "quantity": null, "amount": 1200 }] },
+    "expected": { "kind": "ready", "entries": [{ "type": "sale", "item": "oil", "quantity": null, "amount": 1200, "partyName": null, "note": null }], "transcript": null }
+  },
+  {
+    "id": "en-note",
+    "message": "sold milk 40 note delivery boy",
+    "language": "en",
+    "ai": { "language": "en", "entries": [{ "type": "sale", "item": "milk", "quantity": null, "amount": 40, "note": "delivery boy" }] },
+    "expected": { "kind": "ready", "entries": [{ "type": "sale", "item": "milk", "quantity": null, "amount": 40, "partyName": null, "note": "delivery boy" }], "transcript": null }
+  },
+  {
+    "id": "en-credit-given",
+    "message": "Ramesh took 300 on credit",
+    "language": "en",
+    "ai": { "language": "en", "entries": [{ "type": "credit_given", "item": null, "quantity": null, "amount": 300, "party_name": "Ramesh" }] },
+    "expected": { "kind": "ready", "entries": [{ "type": "credit_given", "item": null, "quantity": null, "amount": 300, "partyName": "Ramesh", "note": null }], "transcript": null }
+  },
+  {
+    "id": "en-credit-received",
+    "message": "Ramesh paid 100",
+    "language": "en",
+    "ai": { "language": "en", "entries": [{ "type": "credit_received", "item": null, "quantity": null, "amount": 100, "party_name": "Ramesh" }] },
+    "expected": { "kind": "ready", "entries": [{ "type": "credit_received", "item": null, "quantity": null, "amount": 100, "partyName": "Ramesh", "note": null }], "transcript": null }
+  },
+  {
+    "id": "hi-sale",
+    "message": "5 बिस्किट पैकेट 50 रुपये में बेचे",
+    "language": "hi",
+    "ai": { "language": "hi", "entries": [{ "type": "sale", "item": "बिस्किट", "quantity": 5, "amount": 50 }] },
+    "expected": { "kind": "ready", "entries": [{ "type": "sale", "item": "बिस्किट", "quantity": 5, "amount": 50, "partyName": null, "note": null }], "transcript": null }
+  },
+  {
+    "id": "hi-expense",
+    "message": "2000 का चावल खरीदा",
+    "language": "hi",
+    "ai": { "language": "hi", "entries": [{ "type": "expense", "item": "चावल", "quantity": null, "amount": 2000 }] },
+    "expected": { "kind": "ready", "entries": [{ "type": "expense", "item": "चावल", "quantity": null, "amount": 2000, "partyName": null, "note": null }], "transcript": null }
+  },
+  {
+    "id": "hi-credit-given",
+    "message": "रमेश को 300 उधार दिया",
+    "language": "hi",
+    "ai": { "language": "hi", "entries": [{ "type": "credit_given", "item": null, "quantity": null, "amount": 300, "party_name": "रमेश" }] },
+    "expected": { "kind": "ready", "entries": [{ "type": "credit_given", "item": null, "quantity": null, "amount": 300, "partyName": "रमेश", "note": null }], "transcript": null }
+  },
+  {
+    "id": "hi-credit-received",
+    "message": "रमेश ने 100 वापस किए",
+    "language": "hi",
+    "ai": { "language": "hi", "entries": [{ "type": "credit_received", "item": null, "quantity": null, "amount": 100, "party_name": "रमेश" }] },
+    "expected": { "kind": "ready", "entries": [{ "type": "credit_received", "item": null, "quantity": null, "amount": 100, "partyName": "रमेश", "note": null }], "transcript": null }
+  },
+  {
+    "id": "hi-multi",
+    "message": "2 चाय 20 और 1 साबुन 30 बेचे",
+    "language": "hi",
+    "ai": { "language": "hi", "entries": [{ "type": "sale", "item": "चाय", "quantity": 2, "amount": 20 }, { "type": "sale", "item": "साबुन", "quantity": 1, "amount": 30 }] },
+    "expected": { "kind": "ready", "entries": [{ "type": "sale", "item": "चाय", "quantity": 2, "amount": 20, "partyName": null, "note": null }, { "type": "sale", "item": "साबुन", "quantity": 1, "amount": 30, "partyName": null, "note": null }], "transcript": null }
+  },
+  {
+    "id": "hi-devanagari-digits",
+    "message": "५ बिस्किट ५० रुपये",
+    "language": "hi",
+    "ai": { "language": "hi", "entries": [{ "type": "sale", "item": "बिस्किट", "quantity": 5, "amount": 50 }] },
+    "expected": { "kind": "ready", "entries": [{ "type": "sale", "item": "बिस्किट", "quantity": 5, "amount": 50, "partyName": null, "note": null }], "transcript": null }
+  },
+  {
+    "id": "hi-missing-amount",
+    "message": "रमेश को उधार दिया",
+    "language": "hi",
+    "ai": { "language": "hi", "entries": [{ "type": "credit_given", "item": null, "quantity": null, "amount": null, "party_name": "रमेश" }] },
+    "expected": { "kind": "clarify", "question": "कुल रकम कितनी थी?" }
+  },
+  {
+    "id": "hi-empty",
+    "message": "नमस्ते",
+    "language": "hi",
+    "ai": { "language": "hi", "entries": [] },
+    "expected": { "kind": "empty" }
+  },
+  {
+    "id": "kn-sale",
+    "message": "5 ಬಿಸ್ಕೆಟ್ 50 ರೂಪಾಯಿಗೆ ಮಾರಿದೆ",
+    "language": "kn",
+    "ai": { "language": "kn", "entries": [{ "type": "sale", "item": "ಬಿಸ್ಕೆಟ್", "quantity": 5, "amount": 50 }] },
+    "expected": { "kind": "ready", "entries": [{ "type": "sale", "item": "ಬಿಸ್ಕೆಟ್", "quantity": 5, "amount": 50, "partyName": null, "note": null }], "transcript": null }
+  },
+  {
+    "id": "kn-expense",
+    "message": "2000 ರೂಪಾಯಿ ಅಕ್ಕಿ ಖರೀದಿಸಿದೆ",
+    "language": "kn",
+    "ai": { "language": "kn", "entries": [{ "type": "expense", "item": "ಅಕ್ಕಿ", "quantity": null, "amount": 2000 }] },
+    "expected": { "kind": "ready", "entries": [{ "type": "expense", "item": "ಅಕ್ಕಿ", "quantity": null, "amount": 2000, "partyName": null, "note": null }], "transcript": null }
+  },
+  {
+    "id": "kn-credit",
+    "message": "ರಮೇಶ್‌ಗೆ 300 ಉಧಾರ ಕೊಟ್ಟೆ",
+    "language": "kn",
+    "ai": { "language": "kn", "entries": [{ "type": "credit_given", "item": null, "quantity": null, "amount": 300, "party_name": "ರಮೇಶ್" }] },
+    "expected": { "kind": "ready", "entries": [{ "type": "credit_given", "item": null, "quantity": null, "amount": 300, "partyName": "ರಮೇಶ್", "note": null }], "transcript": null }
+  },
+  {
+    "id": "kn-multi",
+    "message": "2 ಚಹಾ 20 ಮತ್ತು 1 ಸೋಪು 30 ಮಾರಿದೆ",
+    "language": "kn",
+    "ai": { "language": "kn", "entries": [{ "type": "sale", "item": "ಚಹಾ", "quantity": 2, "amount": 20 }, { "type": "sale", "item": "ಸೋಪು", "quantity": 1, "amount": 30 }] },
+    "expected": { "kind": "ready", "entries": [{ "type": "sale", "item": "ಚಹಾ", "quantity": 2, "amount": 20, "partyName": null, "note": null }, { "type": "sale", "item": "ಸೋಪು", "quantity": 1, "amount": 30, "partyName": null, "note": null }], "transcript": null }
+  },
+  {
+    "id": "kn-digits",
+    "message": "೫ ಬಿಸ್ಕೆಟ್ ೫೦ ರೂಪಾಯಿ",
+    "language": "kn",
+    "ai": { "language": "kn", "entries": [{ "type": "sale", "item": "ಬಿಸ್ಕೆಟ್", "quantity": 5, "amount": 50 }] },
+    "expected": { "kind": "ready", "entries": [{ "type": "sale", "item": "ಬಿಸ್ಕೆಟ್", "quantity": 5, "amount": 50, "partyName": null, "note": null }], "transcript": null }
+  },
+  {
+    "id": "kn-missing-amount",
+    "message": "ಬಿಸ್ಕೆಟ್ ಮಾರಿದೆ",
+    "language": "kn",
+    "ai": { "language": "kn", "entries": [{ "type": "sale", "item": "ಬಿಸ್ಕೆಟ್", "quantity": null, "amount": null }] },
+    "expected": { "kind": "clarify", "question": "ಒಟ್ಟು ಮೊತ್ತ ಎಷ್ಟು?" }
+  },
+  {
+    "id": "translit-hi-sale",
+    "message": "paanch biscuit becha pachaas rupaye",
+    "language": "hi",
+    "ai": { "language": "hi", "entries": [{ "type": "sale", "item": "biscuit", "quantity": 5, "amount": 50 }] },
+    "expected": { "kind": "ready", "entries": [{ "type": "sale", "item": "biscuit", "quantity": 5, "amount": 50, "partyName": null, "note": null }], "transcript": null }
+  },
+  {
+    "id": "translit-kn-sale",
+    "message": "aidu biscuit packet maratu 50 rupayi",
+    "language": "kn",
+    "ai": { "language": "kn", "entries": [{ "type": "sale", "item": "biscuit", "quantity": 5, "amount": 50 }] },
+    "expected": { "kind": "ready", "entries": [{ "type": "sale", "item": "biscuit", "quantity": 5, "amount": 50, "partyName": null, "note": null }], "transcript": null }
+  },
+  {
+    "id": "translit-hi-tea",
+    "message": "do chai bees rupaye becha",
+    "language": "hi",
+    "ai": { "language": "hi", "entries": [{ "type": "sale", "item": "chai", "quantity": 2, "amount": 20 }] },
+    "expected": { "kind": "ready", "entries": [{ "type": "sale", "item": "chai", "quantity": 2, "amount": 20, "partyName": null, "note": null }], "transcript": null }
+  },
+  {
+    "id": "translit-hi-expense",
+    "message": "rice kharida 2000",
+    "language": "hi",
+    "ai": { "language": "hi", "entries": [{ "type": "expense", "item": "rice", "quantity": null, "amount": 2000 }] },
+    "expected": { "kind": "ready", "entries": [{ "type": "expense", "item": "rice", "quantity": null, "amount": 2000, "partyName": null, "note": null }], "transcript": null }
+  },
+  {
+    "id": "translit-hi-credit",
+    "message": "ramesh ko teen sau udhaar diya",
+    "language": "hi",
+    "ai": { "language": "hi", "entries": [{ "type": "credit_given", "item": null, "quantity": null, "amount": 300, "party_name": "Ramesh" }] },
+    "expected": { "kind": "ready", "entries": [{ "type": "credit_given", "item": null, "quantity": null, "amount": 300, "partyName": "Ramesh", "note": null }], "transcript": null }
+  },
+  {
+    "id": "translit-hi-received",
+    "message": "ramesh ne sau rupaye wapas kiye",
+    "language": "hi",
+    "ai": { "language": "hi", "entries": [{ "type": "credit_received", "item": null, "quantity": null, "amount": 100, "party_name": "Ramesh" }] },
+    "expected": { "kind": "ready", "entries": [{ "type": "credit_received", "item": null, "quantity": null, "amount": 100, "partyName": "Ramesh", "note": null }], "transcript": null }
+  },
+  {
+    "id": "translit-hi-decimal",
+    "message": "sugar 1.5 kilo becha 90",
+    "language": "hi",
+    "ai": { "language": "hi", "entries": [{ "type": "sale", "item": "sugar", "quantity": 1.5, "amount": 90 }] },
+    "expected": { "kind": "ready", "entries": [{ "type": "sale", "item": "sugar", "quantity": 1.5, "amount": 90, "partyName": null, "note": null }], "transcript": null }
+  },
+  {
+    "id": "translit-hi-no-qty",
+    "message": "soap becha tees rupaye",
+    "language": "hi",
+    "ai": { "language": "hi", "entries": [{ "type": "sale", "item": "soap", "quantity": null, "amount": 30 }] },
+    "expected": { "kind": "ready", "entries": [{ "type": "sale", "item": "soap", "quantity": null, "amount": 30, "partyName": null, "note": null }], "transcript": null }
+  },
+  {
+    "id": "ambiguous-missing-amount",
+    "message": "sold biscuit",
+    "language": "en",
+    "ai": { "language": "en", "entries": [{ "type": "sale", "item": "biscuit", "quantity": null, "amount": null }] },
+    "expected": { "kind": "clarify", "question": "What was the total amount?" }
+  },
+  {
+    "id": "ambiguous-missing-item",
+    "message": "sold 50 rupees",
+    "language": "en",
+    "ai": { "language": "en", "entries": [{ "type": "sale", "item": null, "quantity": null, "amount": 50 }] },
+    "expected": { "kind": "clarify", "question": "What was sold or bought?" }
+  },
+  {
+    "id": "ambiguous-missing-party",
+    "message": "300 on credit",
+    "language": "en",
+    "ai": { "language": "en", "entries": [{ "type": "credit_given", "item": null, "quantity": null, "amount": 300, "party_name": null }] },
+    "expected": { "kind": "clarify", "question": "Whose credit is this?" }
+  },
+  {
+    "id": "ambiguous-per-unit",
+    "message": "biscuit 10 rupees 5",
+    "language": "en",
+    "ai": { "language": "en", "needs_clarification": true, "question": "Was ₹10 the total or per packet?", "entries": [{ "type": "sale", "item": "biscuit", "quantity": 5, "amount": 10 }] },
+    "expected": { "kind": "clarify", "question": "Was ₹10 the total or per packet?" }
+  },
+  {
+    "id": "invalid-zero",
+    "message": "sold rice 0",
+    "language": "en",
+    "ai": { "language": "en", "entries": [{ "type": "sale", "item": "rice", "quantity": null, "amount": 0 }] },
+    "expected": { "kind": "clarify", "question": "What was the total amount?" }
+  },
+  {
+    "id": "invalid-negative",
+    "message": "sold rice -50",
+    "language": "en",
+    "ai": { "language": "en", "entries": [{ "type": "sale", "item": "rice", "quantity": null, "amount": -50 }] },
+    "expected": { "kind": "clarify", "question": "What was the total amount?" }
+  },
+  {
+    "id": "invalid-no-transaction",
+    "message": "how are you",
+    "language": "en",
+    "ai": { "language": "en", "entries": [] },
+    "expected": { "kind": "empty" }
+  },
+  {
+    "id": "invalid-too-many",
+    "message": "21 separate sales",
+    "language": "en",
+    "ai": { "language": "en", "entries": [
+      { "type": "sale", "item": "a", "quantity": 1, "amount": 1 },
+      { "type": "sale", "item": "b", "quantity": 1, "amount": 1 },
+      { "type": "sale", "item": "c", "quantity": 1, "amount": 1 },
+      { "type": "sale", "item": "d", "quantity": 1, "amount": 1 },
+      { "type": "sale", "item": "e", "quantity": 1, "amount": 1 },
+      { "type": "sale", "item": "f", "quantity": 1, "amount": 1 },
+      { "type": "sale", "item": "g", "quantity": 1, "amount": 1 },
+      { "type": "sale", "item": "h", "quantity": 1, "amount": 1 },
+      { "type": "sale", "item": "i", "quantity": 1, "amount": 1 },
+      { "type": "sale", "item": "j", "quantity": 1, "amount": 1 },
+      { "type": "sale", "item": "k", "quantity": 1, "amount": 1 },
+      { "type": "sale", "item": "l", "quantity": 1, "amount": 1 },
+      { "type": "sale", "item": "m", "quantity": 1, "amount": 1 },
+      { "type": "sale", "item": "n", "quantity": 1, "amount": 1 },
+      { "type": "sale", "item": "o", "quantity": 1, "amount": 1 },
+      { "type": "sale", "item": "p", "quantity": 1, "amount": 1 },
+      { "type": "sale", "item": "q", "quantity": 1, "amount": 1 },
+      { "type": "sale", "item": "r", "quantity": 1, "amount": 1 },
+      { "type": "sale", "item": "s", "quantity": 1, "amount": 1 },
+      { "type": "sale", "item": "t", "quantity": 1, "amount": 1 },
+      { "type": "sale", "item": "u", "quantity": 1, "amount": 1 }
+    ] },
+    "expected": { "kind": "clarify", "question": "Please send 20 entries or fewer." }
+  },
+  {
+    "id": "voice-transcript-present",
+    "message": "[voice] paanch biscuit becha pachaas rupaye",
+    "language": "en",
+    "ai": { "language": "mixed", "transcript": "paanch biscuit becha pachaas rupaye", "entries": [{ "type": "sale", "item": "biscuit", "quantity": 5, "amount": 50 }] },
+    "expected": { "kind": "ready", "entries": [{ "type": "sale", "item": "biscuit", "quantity": 5, "amount": 50, "partyName": null, "note": null }], "transcript": "paanch biscuit becha pachaas rupaye" }
+  },
+  {
+    "id": "voice-transcript-null",
+    "message": "[voice] sold milk 40",
+    "language": "en",
+    "ai": { "language": "en", "transcript": null, "entries": [{ "type": "sale", "item": "milk", "quantity": null, "amount": 40 }] },
+    "expected": { "kind": "ready", "entries": [{ "type": "sale", "item": "milk", "quantity": null, "amount": 40, "partyName": null, "note": null }], "transcript": null }
+  },
+  {
+    "id": "voice-hindi",
+    "message": "[voice] दो चाय बीस रुपये",
+    "language": "hi",
+    "ai": { "language": "hi", "transcript": "दो चाय बीस रुपये", "entries": [{ "type": "sale", "item": "चाय", "quantity": 2, "amount": 20 }] },
+    "expected": { "kind": "ready", "entries": [{ "type": "sale", "item": "चाय", "quantity": 2, "amount": 20, "partyName": null, "note": null }], "transcript": "दो चाय बीस रुपये" }
+  },
+  {
+    "id": "voice-kannada",
+    "message": "[voice] ಎರಡು ಚಹಾ ಇಪ್ಪತ್ತು ರೂಪಾಯಿ",
+    "language": "kn",
+    "ai": { "language": "kn", "transcript": "ಎರಡು ಚಹಾ ಇಪ್ಪತ್ತು ರೂಪಾಯಿ", "entries": [{ "type": "sale", "item": "ಚಹಾ", "quantity": 2, "amount": 20 }] },
+    "expected": { "kind": "ready", "entries": [{ "type": "sale", "item": "ಚಹಾ", "quantity": 2, "amount": 20, "partyName": null, "note": null }], "transcript": "ಎರಡು ಚಹಾ ಇಪ್ಪತ್ತು ರೂಪಾಯಿ" }
+  },
+  {
+    "id": "merge-resolved",
+    "message": "reply 20 to clarification",
+    "language": "en",
+    "mode": "merge",
+    "ai": { "language": "en", "clarification_resolved": true, "entries": [{ "type": "sale", "item": "tea", "quantity": 2, "amount": 20 }] },
+    "expected": { "kind": "ready", "entries": [{ "type": "sale", "item": "tea", "quantity": 2, "amount": 20, "partyName": null, "note": null }], "transcript": null }
+  },
+  {
+    "id": "merge-new-message",
+    "message": "reply is a new sale",
+    "language": "en",
+    "mode": "merge",
+    "ai": { "language": "en", "new_message": true, "entries": [{ "type": "sale", "item": "tea", "quantity": 2, "amount": 20 }] },
+    "expected": { "kind": "new_message", "entries": [{ "type": "sale", "item": "tea", "quantity": 2, "amount": 20, "partyName": null, "note": null }] }
+  },
+  {
+    "id": "merge-still-ambiguous",
+    "message": "reply still missing amount",
+    "language": "en",
+    "mode": "merge",
+    "ai": { "language": "en", "needs_clarification": true, "question": "How much?", "entries": [{ "type": "sale", "item": "tea", "quantity": 2, "amount": null }] },
+    "expected": { "kind": "clarify", "question": "How much?" }
+  }
+]
