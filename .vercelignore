@@ -1,0 +1,8 @@
+.env*
+tests
+docs
+scripts
+coverage
+*.log
+*.pid
+tunnel-url.txt
