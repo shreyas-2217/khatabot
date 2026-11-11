@@ -4,6 +4,7 @@ import { t } from "@/lib/i18n/messages";
 import { startOfIstDay } from "@/lib/time";
 import { ParserError, type AudioInput, type MergeReply, type ParseResult } from "@/lib/parser";
 import type { BotContext } from "@/lib/telegram/context";
+import { TelegramError } from "@/lib/telegram/api";
 import { formatConfirmation } from "@/lib/telegram/format";
 import { confirmKeyboard } from "@/lib/telegram/keyboards";
 import type { TelegramMessage } from "@/lib/telegram/update";
@@ -14,11 +15,28 @@ const DRAFT_TTL_MS = 30 * 60 * 1000;
 
 async function sendConfirmation(ctx: BotContext, shop: Shop, draft: PendingDraft): Promise<void> {
   const messages = t(shop.language);
-  await ctx.telegram.sendMessage(
-    shop.telegramChatId,
-    formatConfirmation(draft, shop.language),
-    confirmKeyboard(draft.id, { save: messages.save, edit: messages.edit, cancel: messages.cancel }),
-  );
+  const startedAt = Date.now();
+  try {
+    const messageId = await ctx.telegram.sendMessage(
+      shop.telegramChatId,
+      formatConfirmation(draft, shop.language),
+      confirmKeyboard(draft.id, { save: messages.save, edit: messages.edit, cancel: messages.cancel }),
+    );
+    ctx.logger.info("confirmation_sent", {
+      shopId: shop.id,
+      chatId: shop.telegramChatId,
+      latencyMs: Date.now() - startedAt,
+      count: messageId,
+    });
+  } catch (error) {
+    ctx.logger.error("confirmation_failed", {
+      shopId: shop.id,
+      chatId: shop.telegramChatId,
+      latencyMs: Date.now() - startedAt,
+      errorCode: error instanceof TelegramError ? `telegram_${error.status}` : "network",
+    });
+    throw error;
+  }
 }
 
 interface OutcomeContext {

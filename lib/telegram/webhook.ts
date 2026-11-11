@@ -52,11 +52,24 @@ export async function processWebhook(request: Request, deps: WebhookDeps): Promi
 
   if (!claimed) return json({ ok: true });
 
-  deps.after(() =>
-    deps.handler(update).catch(() => {
-      deps.logger.error("handler", { updateId: update.update_id, errorCode: "handler" });
-    }),
-  );
+  deps.after(async () => {
+    const startedAt = Date.now();
+    try {
+      await deps.handler(update);
+      deps.logger.info("handled", {
+        updateId: update.update_id,
+        kind,
+        latencyMs: Date.now() - startedAt,
+      });
+    } catch {
+      deps.logger.error("handler", {
+        updateId: update.update_id,
+        kind,
+        latencyMs: Date.now() - startedAt,
+        errorCode: "handler",
+      });
+    }
+  });
 
   return json({ ok: true });
 }

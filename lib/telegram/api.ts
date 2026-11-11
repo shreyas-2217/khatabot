@@ -42,16 +42,32 @@ interface TelegramResponse<T> {
   error_code?: number;
 }
 
+const CALL_TIMEOUT_MS = 8_000;
+const CALL_ATTEMPTS = 2;
+
 export function createTelegramApi(token: string, fetchImpl: typeof fetch = fetch): TelegramApi {
   const apiBase = `https://api.telegram.org/bot${token}`;
   const fileBase = `https://api.telegram.org/file/bot${token}`;
 
+  async function post(url: string, body: string): Promise<Response> {
+    let lastError: unknown;
+    for (let attempt = 1; attempt <= CALL_ATTEMPTS; attempt += 1) {
+      try {
+        return await fetchImpl(url, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body,
+          signal: AbortSignal.timeout(CALL_TIMEOUT_MS),
+        });
+      } catch (error) {
+        lastError = error;
+      }
+    }
+    throw lastError instanceof Error ? lastError : new Error("telegram_unreachable");
+  }
+
   async function call<T>(method: string, body: Record<string, unknown> = {}): Promise<T> {
-    const response = await fetchImpl(`${apiBase}/${method}`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(body),
-    });
+    const response = await post(`${apiBase}/${method}`, JSON.stringify(body));
     const payload = (await response.json().catch(() => null)) as TelegramResponse<T> | null;
     if (!response.ok || !payload?.ok) {
       throw new TelegramError(response.status, String(payload?.error_code ?? payload?.description ?? "error"));
