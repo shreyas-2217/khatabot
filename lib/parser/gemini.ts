@@ -39,6 +39,8 @@ export interface GeminiClientOptions {
 const ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/interactions";
 const API_REVISION = "2026-05-20";
 const TIMEOUT_MS = 20_000;
+const FAST_FAIL_MS = 4_000;
+const RETRYABLE_STATUSES = new Set([502, 503, 504]);
 
 export function createGeminiClient({
   apiKey,
@@ -56,35 +58,44 @@ export function createGeminiClient({
         });
       }
 
+      const url = ENDPOINT;
+      const init: RequestInit = {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-goog-api-key": apiKey,
+          "Api-Revision": API_REVISION,
+        },
+        body: JSON.stringify({
+          model,
+          input,
+          response_format: {
+            type: "text",
+            mime_type: "application/json",
+            schema: PARSER_JSON_SCHEMA,
+          },
+          store: false,
+          generation_config: { temperature: 0.1 },
+        }),
+      };
+      const send = () => fetchImpl(url, { ...init, signal: AbortSignal.timeout(TIMEOUT_MS) });
+
       let response: Response;
       try {
-        response = await fetchImpl(ENDPOINT, {
-          method: "POST",
-          headers: {
-            "content-type": "application/json",
-            "x-goog-api-key": apiKey,
-            "Api-Revision": API_REVISION,
-          },
-          body: JSON.stringify({
-            model,
-            input,
-            response_format: {
-              type: "text",
-              mime_type: "application/json",
-              schema: PARSER_JSON_SCHEMA,
-            },
-            store: false,
-            generation_config: { temperature: 0.1 },
-          }),
-          signal: AbortSignal.timeout(TIMEOUT_MS),
-        });
+        // The free tier briefly returns 503 during demand spikes. Retry only when the first
+        // attempt failed fast, so a slow queue does not double the user's wait.
+        const startedAt = Date.now();
+        response = await send();
+        if (RETRYABLE_STATUSES.has(response.status) && Date.now() - startedAt < FAST_FAIL_MS) {
+          response = await send();
+        }
       } catch (error) {
         const name = error instanceof Error ? error.name : "";
         if (name === "AbortError" || name === "TimeoutError") throw new ParserError("timeout");
         throw new ParserError("upstream");
       }
 
-      if (response.status === 429) throw new ParserError("rate_limited");
+      if (response.status === 429 || response.status === 503) throw new ParserError("rate_limited");
       if (response.status === 408 || response.status === 504) throw new ParserError("timeout");
       if (!response.ok) throw new ParserError("upstream");
 

@@ -39,6 +39,13 @@ it("maps 504 to timeout", async () => {
   await expect(client.generate({ prompt: "p" })).rejects.toMatchObject({ code: "timeout" });
 });
 
+it("retries a fast 503 once and then reports a busy parser", async () => {
+  const fetchImpl = vi.fn(async () => new Response("", { status: 503 }));
+  const client = createGeminiClient({ apiKey: "k", model: "m", fetchImpl });
+  await expect(client.generate({ prompt: "p" })).rejects.toMatchObject({ code: "rate_limited" });
+  expect(fetchImpl).toHaveBeenCalledTimes(2);
+});
+
 it("maps other failures to upstream", async () => {
   const client = createGeminiClient({
     apiKey: "k",

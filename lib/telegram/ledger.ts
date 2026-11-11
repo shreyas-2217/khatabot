@@ -4,7 +4,7 @@ import { t } from "@/lib/i18n/messages";
 import { startOfIstDay } from "@/lib/time";
 import { ParserError, type AudioInput, type MergeReply, type ParseResult } from "@/lib/parser";
 import type { BotContext } from "@/lib/telegram/context";
-import { TelegramError } from "@/lib/telegram/api";
+import { TelegramError, type InlineKeyboardMarkup } from "@/lib/telegram/api";
 import { formatConfirmation } from "@/lib/telegram/format";
 import { confirmKeyboard } from "@/lib/telegram/keyboards";
 import type { TelegramMessage } from "@/lib/telegram/update";
@@ -13,12 +13,37 @@ import type { EntrySource } from "@/lib/db/types";
 
 const DRAFT_TTL_MS = 30 * 60 * 1000;
 
-async function sendConfirmation(ctx: BotContext, shop: Shop, draft: PendingDraft): Promise<void> {
+async function respond(
+  ctx: BotContext,
+  shop: Shop,
+  placeholderId: number | undefined,
+  text: string,
+  replyMarkup?: InlineKeyboardMarkup,
+): Promise<number> {
+  if (placeholderId != null) {
+    try {
+      await ctx.telegram.editMessageText(shop.telegramChatId, placeholderId, text, replyMarkup);
+      return placeholderId;
+    } catch {
+      // The placeholder may have been deleted or is too old to edit; send a fresh message instead.
+    }
+  }
+  return ctx.telegram.sendMessage(shop.telegramChatId, text, replyMarkup);
+}
+
+async function sendConfirmation(
+  ctx: BotContext,
+  shop: Shop,
+  draft: PendingDraft,
+  placeholderId?: number,
+): Promise<void> {
   const messages = t(shop.language);
   const startedAt = Date.now();
   try {
-    const messageId = await ctx.telegram.sendMessage(
-      shop.telegramChatId,
+    const messageId = await respond(
+      ctx,
+      shop,
+      placeholderId,
       formatConfirmation(draft, shop.language),
       confirmKeyboard(draft.id, { save: messages.save, edit: messages.edit, cancel: messages.cancel }),
     );
@@ -43,6 +68,7 @@ interface OutcomeContext {
   source: EntrySource;
   existing: PendingDraft | null;
   now: Date;
+  placeholderId?: number;
 }
 
 async function createDraft(
@@ -54,7 +80,6 @@ async function createDraft(
     return await ctx.repos.drafts.create(input);
   } catch {
     ctx.logger.error("draft", { shopId: shop.id, errorCode: "draft_race" });
-    await ctx.telegram.sendMessage(shop.telegramChatId, t(shop.language).pleaseWait);
     return null;
   }
 }
@@ -63,7 +88,7 @@ async function applyOutcome(
   ctx: BotContext,
   shop: Shop,
   result: ParseResult,
-  { source, existing, now }: OutcomeContext,
+  { source, existing, now, placeholderId }: OutcomeContext,
 ): Promise<void> {
   const messages = t(shop.language);
   const expiresAt = new Date(now.getTime() + DRAFT_TTL_MS);
@@ -80,7 +105,8 @@ async function applyOutcome(
           expiresAt,
         });
         const draft = await ctx.repos.drafts.byId(existing.id);
-        if (draft) await sendConfirmation(ctx, shop, draft);
+        if (draft) await sendConfirmation(ctx, shop, draft, placeholderId);
+        else await respond(ctx, shop, placeholderId, messages.pleaseWait);
         return;
       }
       const draft = await createDraft(ctx, shop, {
@@ -93,7 +119,8 @@ async function applyOutcome(
         attempts: 0,
         expiresAt,
       });
-      if (draft) await sendConfirmation(ctx, shop, draft);
+      if (draft) await sendConfirmation(ctx, shop, draft, placeholderId);
+      else await respond(ctx, shop, placeholderId, messages.pleaseWait);
       return;
     }
 
@@ -111,7 +138,8 @@ async function applyOutcome(
         attempts: 0,
         expiresAt,
       });
-      if (draft) await sendConfirmation(ctx, shop, draft);
+      if (draft) await sendConfirmation(ctx, shop, draft, placeholderId);
+      else await respond(ctx, shop, placeholderId, messages.pleaseWait);
       return;
     }
 
@@ -119,7 +147,7 @@ async function applyOutcome(
       if (existing) {
         if (existing.clarificationAttempts >= 2) {
           await ctx.repos.drafts.close({ draftId: existing.id, shopId: shop.id, status: "cancelled" });
-          await ctx.telegram.sendMessage(shop.telegramChatId, messages.clarifyGiveUp);
+          await respond(ctx, shop, placeholderId, messages.clarifyGiveUp);
           return;
         }
         const attempts = existing.clarificationAttempts + 1;
@@ -132,7 +160,7 @@ async function applyOutcome(
           attempts,
           expiresAt,
         });
-        await ctx.telegram.sendMessage(shop.telegramChatId, escapeHtml(result.outcome.question));
+        await respond(ctx, shop, placeholderId, escapeHtml(result.outcome.question));
         return;
       }
       const draft = await createDraft(ctx, shop, {
@@ -145,7 +173,7 @@ async function applyOutcome(
         attempts: 1,
         expiresAt,
       });
-      if (draft) await ctx.telegram.sendMessage(shop.telegramChatId, result.outcome.question);
+      await respond(ctx, shop, placeholderId, draft ? result.outcome.question : messages.pleaseWait);
       return;
     }
 
@@ -153,7 +181,7 @@ async function applyOutcome(
       if (existing) {
         if (existing.clarificationAttempts >= 2) {
           await ctx.repos.drafts.close({ draftId: existing.id, shopId: shop.id, status: "cancelled" });
-          await ctx.telegram.sendMessage(shop.telegramChatId, messages.clarifyGiveUp);
+          await respond(ctx, shop, placeholderId, messages.clarifyGiveUp);
           return;
         }
         const question = existing.clarificationQuestion ?? messages.emptyParse;
@@ -166,10 +194,10 @@ async function applyOutcome(
           attempts: existing.clarificationAttempts + 1,
           expiresAt,
         });
-        await ctx.telegram.sendMessage(shop.telegramChatId, escapeHtml(question));
+        await respond(ctx, shop, placeholderId, escapeHtml(question));
         return;
       }
-      await ctx.telegram.sendMessage(shop.telegramChatId, messages.emptyParse);
+      await respond(ctx, shop, placeholderId, messages.emptyParse);
       return;
     }
   }
@@ -236,6 +264,13 @@ export async function handleLedgerMessage(
     open = null;
   }
 
+  let placeholderId: number | undefined;
+  try {
+    placeholderId = await ctx.telegram.sendMessage(shop.telegramChatId, messages.reading);
+  } catch {
+    placeholderId = undefined;
+  }
+
   try {
     if (open?.status === "clarifying") {
       const result = await parser.mergeClarification({
@@ -245,7 +280,7 @@ export async function handleLedgerMessage(
         shopLanguage: shop.language,
         attempts: open.clarificationAttempts,
       });
-      await applyOutcome(ctx, shop, result, { source, existing: open, now });
+      await applyOutcome(ctx, shop, result, { source, existing: open, now, placeholderId });
       return;
     }
 
@@ -254,13 +289,10 @@ export async function handleLedgerMessage(
         ? await parser.parseVoice(audio, shop.language)
         : await parser.parseText(text ?? "", shop.language);
 
-    await applyOutcome(ctx, shop, result, { source, existing: null, now });
+    await applyOutcome(ctx, shop, result, { source, existing: null, now, placeholderId });
   } catch (error) {
     const code = error instanceof ParserError ? error.code : "upstream";
     ctx.logger.error("parse", { shopId: shop.id, errorCode: code });
-    await ctx.telegram.sendMessage(
-      shop.telegramChatId,
-      code === "rate_limited" ? messages.rateLimited : messages.parseFailed,
-    );
+    await respond(ctx, shop, placeholderId, code === "rate_limited" ? messages.rateLimited : messages.parseFailed);
   }
 }

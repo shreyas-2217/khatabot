@@ -38,6 +38,7 @@ export interface Messages {
   discardedDraft: string;
   clarifyGiveUp: string;
   pleaseWait: string;
+  reading: string;
   transcriptLabel: string;
   totalLabel: string;
   sale: string;
@@ -111,6 +112,7 @@ const en: Messages = {
   clarifyGiveUp:
     "I still need more detail, so I've cancelled this entry. Please send it in one sentence with the amount and item.",
   pleaseWait: "Please wait a moment and try again.",
+  reading: "Reading your message…",
   transcriptLabel: 'Heard: "{text}"',
   totalLabel: "Total",
   sale: "Sale",
@@ -184,6 +186,7 @@ const hi: Messages = {
   clarifyGiveUp:
     "और जानकारी चाहिए, इसलिए यह एंट्री रद्द कर दी। कृपया रकम और सामान एक वाक्य में भेजें।",
   pleaseWait: "एक पल रुककर फिर कोशिश करें।",
+  reading: "आपका संदेश पढ़ रहा हूँ…",
   transcriptLabel: 'सुना: "{text}"',
   totalLabel: "कुल",
   sale: "बिक्री",
@@ -257,6 +260,7 @@ const kn: Messages = {
   clarifyGiveUp:
     "ಇನ್ನಷ್ಟು ಮಾಹಿತಿ ಬೇಕು, ಹಾಗಾಗಿ ಈ ನಮೂದನ್ನು ರದ್ದುಮಾಡಿದೆ. ಮೊತ್ತ ಮತ್ತು ವಸ್ತುವನ್ನು ಒಂದೇ ವಾಕ್ಯದಲ್ಲಿ ಕಳುಹಿಸಿ.",
   pleaseWait: "ಸ್ವಲ್ಪ ಕಾಯಿರಿ, ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+  reading: "ನಿಮ್ಮ ಸಂದೇಶ ಓದುತ್ತಿದ್ದೇನೆ…",
   transcriptLabel: 'ಕೇಳಿದ್ದು: "{text}"',
   totalLabel: "ಒಟ್ಟು",
   sale: "ಮಾರಾಟ",
