@@ -4,7 +4,7 @@ A Telegram ledger for small Indian shops. Send a sale, expense, or udhaar in
 English, Hindi, or Kannada — by text or voice — and KhataBot parses it, shows
 what it understood, and saves it only after you tap **Save**.
 
-**Live bot:** https://t.me/your_bot_username (replace after deployment)
+**Live bot:** https://t.me/khatabot_demo_bot
 
 Built to run on free tiers only: Vercel Hobby, Supabase free Postgres, Google
 AI Studio's free Gemini tier, and Telegram. **Never enable billing.**
@@ -194,6 +194,8 @@ GitHub Actions runs lint, type-check, coverage, and a production build on every
 push and pull request. No secrets are required in CI.
 
 ## Deploy
+
+Production: https://khatabot-indol.vercel.app
 
 Deployment runbook: [docs/deployment.md](docs/deployment.md).
 
