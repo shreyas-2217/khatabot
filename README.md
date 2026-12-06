@@ -135,7 +135,7 @@ All tables have Row Level Security enabled with no policies. The app uses the se
 
 ```bash
 # Clone and install
-git clone https://github.com/yourusername/khatabot.git
+git clone https://github.com/shreyas-2217/khatabot.git
 cd khatabot
 npm install
 

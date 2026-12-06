@@ -59,7 +59,7 @@ export default function HomePage() {
         </span>
         <div className="flex items-center gap-[var(--space-md)]">
           <a
-            href="https://github.com"
+            href="https://github.com/shreyas-2217/khatabot"
             className="text-[var(--text-sm)] text-[var(--color-muted)] hover:text-[var(--color-ink)]"
           >
             GitHub
@@ -314,7 +314,7 @@ or voice note:
               </p>
             </div>
             <div className="flex gap-[var(--space-xl)]" style={{ fontSize: "var(--text-sm)" }}>
-              <a href="https://github.com" className="text-[var(--color-ink-2)] hover:text-[var(--color-ink)]">
+              <a href="https://github.com/shreyas-2217/khatabot" className="text-[var(--color-ink-2)] hover:text-[var(--color-ink)]">
                 GitHub
               </a>
               <a href="https://t.me/khatabot_demo_bot" className="text-[var(--color-ink-2)] hover:text-[var(--color-ink)]">
