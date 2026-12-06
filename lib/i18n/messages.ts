@@ -69,6 +69,11 @@ export interface Messages {
   credit: string;
   recentEntries: string;
   downloadCsv: string;
+  lastWeekTitle: string;
+  thisMonthTitle: string;
+  partyStatement: string;
+  partyNotFound: string;
+  noTransactions: string;
 }
 
 const en: Messages = {
@@ -143,6 +148,11 @@ const en: Messages = {
   credit: "Credit",
   recentEntries: "Recent entries",
   downloadCsv: "Download CSV",
+  lastWeekTitle: "Last 7 days",
+  thisMonthTitle: "This month",
+  partyStatement: "Statement for {party}",
+  partyNotFound: "No transactions found for \"{party}\". Check the name and try again.",
+  noTransactions: "No transactions in this period.",
 };
 
 const hi: Messages = {
@@ -217,6 +227,11 @@ const hi: Messages = {
   credit: "उधार",
   recentEntries: "हाल की एंट्री",
   downloadCsv: "CSV डाउनलोड करें",
+  lastWeekTitle: "पिछले 7 दिन",
+  thisMonthTitle: "इस महीने",
+  partyStatement: "{party} का हिसाब",
+  partyNotFound: "\"{party}\" के लिए कोई लेनदेन नहीं मिला। नाम जाँचें और फिर कोशिश करें।",
+  noTransactions: "इस अवधि में कोई लेनदेन नहीं।",
 };
 
 const kn: Messages = {
@@ -291,6 +306,11 @@ const kn: Messages = {
   credit: "ಉಧಾರ",
   recentEntries: "ಇತ್ತೀಚಿನ ನಮೂದುಗಳು",
   downloadCsv: "CSV ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ",
+  lastWeekTitle: "ಕಳೆದ 7 ದಿನಗಳು",
+  thisMonthTitle: "ಈ ತಿಂಗಳು",
+  partyStatement: "{party} ಅವರ ಹಿಸಾಬ",
+  partyNotFound: "\"{party}\" ಗಾಗಿ ಯಾವುದೇ ವ್ಯವಹಾರ ಕಂಡುಬಂದಿಲ್ಲ. ಹೆಸರು ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+  noTransactions: "ಈ ಅವಧಿಯಲ್ಲಿ ಯಾವುದೇ ವ್ಯವಹಾರವಿಲ್ಲ.",
 };
 
 const records: Record<Language, Messages> = { en, hi, kn };

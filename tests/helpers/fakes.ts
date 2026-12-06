@@ -314,6 +314,21 @@ export function createFakeRepos(options: { parsedToday?: number } = {}): FakeRep
           })
           .map((entry) => ({ ...entry }));
       },
+      async partyTransactions(shopId: string, partyName: string) {
+        return state.entries
+          .filter((entry) => {
+            if (entry.shopId !== shopId) return false;
+            if (entry.type !== "credit_given" && entry.type !== "credit_received") return false;
+            return entry.partyName?.toLowerCase() === partyName.toLowerCase();
+          })
+          .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
+          .map((entry) => ({
+            type: entry.type as "credit_given" | "credit_received",
+            amount: entry.amount,
+            note: entry.note,
+            createdAt: entry.createdAt,
+          }));
+      },
     },
 
     updates: {

@@ -21,7 +21,7 @@
     "gemini:smoke": "node scripts/gemini-smoke.mjs"
   },
   "dependencies": {
-    "next": "16.4.2",
+    "next": "^16.5.0",
     "postgres": "^4.0.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
@@ -35,7 +35,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitest/coverage-v8": "^5.1.0",
     "eslint": "^9",
-    "eslint-config-next": "16.4.2",
+    "eslint-config-next": "^16.5.0",
     "tailwindcss": "^4.3.3",
     "typescript": "^5.9.0",
     "vitest": "^5.1.0"

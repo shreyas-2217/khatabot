@@ -1,16 +1,24 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "KhataBot — a ledger in your chat",
-  description:
-    "A Telegram ledger for small shops: send sales, expenses, and credit in English, Hindi, or Kannada by text or voice.",
+  title: "KhataBot — Telegram ledger for Indian shops",
+  description: "Voice and text entries in English, Hindi, or Kannada. AI parsing, confirmation before save, dashboard with charts.",
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
   return (
     <html lang="en">
+      <head>
+        <link
+          href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600&family=IBM+Plex+Sans:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap"
+          rel="stylesheet"
+        />
+      </head>
       <body>{children}</body>
     </html>
   );

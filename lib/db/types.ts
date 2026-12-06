@@ -97,3 +97,10 @@ export interface DayStats {
 export type ConfirmResult =
   | { status: "saved"; entries: Entry[] }
   | { status: "already_saved" | "expired" | "cancelled" | "not_found" };
+
+export interface PartyTransaction {
+  type: EntryType;
+  amount: number;
+  note: string | null;
+  createdAt: Date;
+}

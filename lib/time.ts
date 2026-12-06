@@ -44,3 +44,9 @@ export function istDateTime(date: Date): string {
   const iso = shifted.toISOString();
   return `${iso.slice(0, 10)} ${iso.slice(11, 16)}`;
 }
+
+export function startOfIstMonth(date: Date): string {
+  const key = istDateKey(date);
+  const [year, month] = key.split("-");
+  return `${year}-${month}-01`;
+}

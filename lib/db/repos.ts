@@ -10,6 +10,7 @@ import type {
   Language,
   OnboardingStep,
   ParsedPayload,
+  PartyTransaction,
   PendingDraft,
   Shop,
   TopItem,
@@ -69,6 +70,7 @@ export interface Repos {
     creditBalances(shopId: string): Promise<CreditBalance[]>;
     recent(shopId: string, limit: number): Promise<Entry[]>;
     range(shopId: string, from: string, to: string): Promise<Entry[]>;
+    partyTransactions(shopId: string, partyName: string): Promise<PartyTransaction[]>;
   };
   updates: {
     claim(updateId: string, chatId: string | null, kind: UpdateKind): Promise<boolean>;
@@ -368,6 +370,22 @@ export function createRepos(sql: Sql): Repos {
           order by created_at asc
         `;
         return rows.map(mapEntry);
+      },
+      async partyTransactions(shopId, partyName) {
+        const rows = await sql`
+          select type, amount, note, created_at
+          from entries
+          where shop_id = ${shopId}
+            and type in ('credit_given', 'credit_received')
+            and lower(party_name) = lower(${partyName})
+          order by created_at asc
+        `;
+        return rows.map((row) => ({
+          type: String(row.type) as "credit_given" | "credit_received",
+          amount: Number(row.amount),
+          note: row.note ? String(row.note) : null,
+          createdAt: new Date(row.created_at as string),
+        }));
       },
     },
     updates: {
