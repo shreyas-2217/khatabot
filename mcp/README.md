@@ -7,6 +7,8 @@ The agent can then answer questions like *"how much udhaar is over 7 days old?"*
 Read-only by default. `add_entry` (the one write tool) stays disabled unless you explicitly set
 `KHATABOT_MCP_ALLOW_WRITES=1`.
 
+See [docs/mcp-demo.md](../docs/mcp-demo.md) for five real example Q&As generated from the test suite.
+
 ## Tools
 
 | Tool | What it answers |

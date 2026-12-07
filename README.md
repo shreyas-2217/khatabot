@@ -11,7 +11,8 @@
 [![React](https://img.shields.io/badge/React-19-61DAFB?logo=react)](https://react.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript)](https://www.typescriptlang.org)
 [![Tailwind](https://img.shields.io/badge/Tailwind-4-06B6D4?logo=tailwindcss)](https://tailwindcss.com)
-[![Tests](https://img.shields.io/badge/Tests-137-green)]()
+[![MCP](https://img.shields.io/badge/MCP-server-6E56CF?logo=modelcontextprotocol)](mcp/README.md)
+[![Tests](https://img.shields.io/badge/Tests-234-green)]()
 [![License](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
 
 </div>
@@ -26,7 +27,7 @@ Small Indian shops track sales and customer credit (udhaar) in a paper notebook.
 
 Send a sale, expense, or udhaar in **English, Hindi, or Kannada** — by text or voice — and KhataBot:
 
-1. **Parses** it using Gemini AI (supports transliteration like `paanch biscuit becha pachaas rupaye`)
+1. **Parses** it using Gemini AI (supports transliteration like `paanch biscuit becha pachaas rupaye`), with a built-in rule-based fallback when `OFFLINE_PARSER=1`
 2. **Shows** what it understood with item, quantity, and amount
 3. **Saves** only after you tap **Save** — nothing is auto-saved
 
@@ -54,8 +55,11 @@ Bot: 📝 Sale
 | 🔍 **Smart Clarification** | Asks one short question if amount/item is missing |
 | 📊 **Dashboard** | Private link with KPIs, charts, top items, credit balances |
 | ⏰ **Evening Summary** | Automatic 8 PM IST summary of the day |
+| 💡 **Weekly Insight** | Monday 9 AM IST digest: week-over-week deltas, aging udhaar, price changes, unusual days |
+| 🤖 **MCP Server** | Expose the ledger to any AI agent (read-only by default, one opt-in write tool) |
 | 📥 **CSV Export** | Download your data anytime |
 | ↩️ **One-Tap Undo** | Remove the last saved batch within 24 hours |
+| 🛟 **Quota resilience** | 429 backoff + minute cache, and an offline rule-based parser (`OFFLINE_PARSER=1`) |
 | 🔐 **Privacy First** | No PII logging, HMAC-signed links, RLS enabled |
 | 💸 **100% Free** | Runs entirely on free tiers |
 
@@ -72,6 +76,7 @@ Bot: 📝 Sale
                    ┌─────────────────────────────────────────┐
                    │            Supabase Postgres            │
                    │  shops │ entries │ pending │ processed │
+                    │  summaries │ insights │ claims   │
                    └─────────────────────────────────────────┘
                                                  │
                               parse request      ▼
@@ -94,6 +99,16 @@ Bot: 📝 Sale
 │ Vercel Cron │ ────────────────────▶   │  Daily Summary  │ ──▶ Telegram
 └─────────────┘                         └─────────────────┘
 
+┌─────────────┐   Mon 9 AM IST cron     ┌─────────────────┐
+│ Vercel Cron │ ────────────────────▶   │ Weekly Insight  │ ──▶ Telegram
+└─────────────┘                         │ (insights row)  │
+                                        └─────────────────┘
+
+┌─────────────┐    MCP over stdio       ┌─────────────────┐
+│  AI agent   │ ◀────────────────────── │  KhataBot MCP   │ ──▶ Supabase
+│ (Claude, …) │                         │  server         │
+└─────────────┘                         └─────────────────┘
+
 ┌─────────────┐    HMAC-signed link     ┌─────────────────┐
 │  Dashboard  │ ◀────────────────────── │  SQL aggregates │
 └─────────────┘                         └─────────────────┘
@@ -110,8 +125,9 @@ Bot: 📝 Sale
 | **Database** | Supabase Postgres, `postgres` driver, plain SQL |
 | **AI** | Gemini API (free tier), strict JSON schema, Zod validation |
 | **Bot** | Telegram Bot API webhook, inline keyboards |
+| **Agent access** | MCP server (`@modelcontextprotocol/sdk`, stdio), read-only by default |
 | **Charts** | Recharts |
-| **Testing** | Vitest, 137 tests, mocked AI/DB/Telegram |
+| **Testing** | Vitest, 234 tests, mocked AI/DB/Telegram |
 | **CI/CD** | GitHub Actions (lint, typecheck, coverage, build) |
 | **Hosting** | Vercel Hobby + Vercel Cron |
 
@@ -126,6 +142,7 @@ Bot: 📝 Sale
 | `pending_entries` | Current draft with parsed JSON, transcript, expiry |
 | `processed_updates` | Idempotency claim for every webhook update |
 | `summary_runs` | Per-shop/per-day claim for evening summary |
+| `insights` | Per-shop/per-week digest + key numbers; the row doubles as the weekly cron claim |
 
 All tables have Row Level Security enabled with no policies. The app uses the service-role connection; the anon key cannot read anything.
 
@@ -162,7 +179,7 @@ See [docs/manual-setup.md](docs/manual-setup.md) for detailed setup.
 ## 🧪 Testing
 
 ```bash
-npm test              # Run all 137 tests
+npm test              # Run all 234 tests
 npm run test:coverage # With coverage thresholds
 npm run verify        # Lint + typecheck + test + build
 ```
@@ -186,6 +203,30 @@ The test suite mocks AI, Telegram, and database. `tests/fixtures/messages.json` 
 | `npm run db:migrate` | Apply SQL migrations |
 | `npm run telegram:set-webhook` | Register webhook |
 | `npm run seed:demo` | Insert synthetic demo data |
+| `npm run mcp` | Start the MCP server (stdio, read-only unless writes are enabled) |
+
+---
+
+## 🔌 MCP Server
+
+KhataBot ships a [Model Context Protocol](https://modelcontextprotocol.io) server that lets
+any MCP-speaking agent — OpenCode, Claude, Cursor — query the ledger in plain language.
+
+```bash
+npm run mcp     # stdio; read from DATABASE_URL
+```
+
+| Tool | Answers |
+|------|---------|
+| `get_daily_summary(date?)` | One day: sales, expenses, profit, udhaar, top items |
+| `get_weekly_report(week_start?)` | A Mon–Sun week with per-day totals; defaults to the last finished week |
+| `list_entries(from, to, type?, limit?)` | Raw entries in a range, filterable by type |
+| `get_credit_book()` | Outstanding udhaar per customer with days outstanding |
+| `export_csv(from, to)` | The dashboard CSV as text |
+
+`add_entry` is the only write tool, and it is **not registered at all** unless
+`KHATABOT_MCP_ALLOW_WRITES=1`. See [mcp/README.md](mcp/README.md) for setup, and
+[docs/mcp-demo.md](docs/mcp-demo.md) for five real example Q&As generated from the test suite.
 
 ---
 
@@ -200,6 +241,10 @@ The test suite mocks AI, Telegram, and database. `tests/fixtures/messages.json` 
 | `DASHBOARD_LINK_SECRET` | HMAC key for dashboard links |
 | `CRON_SECRET` | Bearer secret for cron endpoint |
 | `APP_URL` | Public HTTPS origin |
+| `OFFLINE_PARSER` | `1` parses text with the built-in rule-based parser (no Gemini quota; voice unavailable) |
+
+The MCP server has its own optional variables (`KHATABOT_MCP_SHOP_ID`,
+`KHATABOT_MCP_ALLOW_WRITES`) — see [mcp/README.md](mcp/README.md).
 
 Generate secrets:
 ```bash
@@ -212,8 +257,8 @@ node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
 
 - [ ] WhatsApp channel
 - [ ] More Indian languages (Tamil, Telugu, Marathi)
-- [ ] Date/range commands (`/lastweek`, `/thismonth`)
-- [ ] Party statements (`/party Ramesh`)
+- [x] Date/range commands (`/lastweek`, `/thismonth`, `/weekly`)
+- [x] Party statements (`/party Ramesh`)
 - [ ] Receipt photos with OCR
 - [ ] Payment reminders
 - [ ] PDF invoices and GST summaries
@@ -233,6 +278,8 @@ I built KhataBot to solve a real problem I observed: small shopkeepers in India 
 2. **At-most-once processing** — Idempotent webhook handling with Postgres claims
 3. **Privacy by design** — No PII in logs, HMAC-signed dashboard links, RLS on all tables
 4. **Free-tier constraints** — Entire stack runs on Vercel Hobby, Supabase free, and Gemini free tier
+5. **Agent access via MCP** — A shared repository layer so the Telegram bot and the MCP server run the same SQL, with writes off by default
+6. **Free-tier resilience** — 429 backoff with a minute-bucket parse cache, plus an offline rule-based parser for days when the quota is exhausted
 
 ### What I Learned
 
