@@ -1,6 +1,6 @@
 import type { Sql } from "@/lib/db/client";
 import { buildCreditBook } from "@/lib/db/credit-book";
-import { mapDraft, mapEntry, mapShop } from "@/lib/db/mappers";
+import { mapDraft, mapEntry, mapInsight, mapShop } from "@/lib/db/mappers";
 import type {
   ConfirmResult,
   CreditBalance,
@@ -17,6 +17,7 @@ import type {
   PartyTransaction,
   PendingDraft,
   Shop,
+  StoredInsight,
   TopItem,
   UpdateKind,
 } from "@/lib/db/types";
@@ -87,6 +88,13 @@ export interface Repos {
   summaries: {
     claim(shopId: string, date: string): Promise<boolean>;
     release(shopId: string, date: string): Promise<void>;
+  };
+  insights: {
+    /** Claims the (shop, week) slot; adopts a crashed run's undigested row. */
+    claim(shopId: string, weekStart: string): Promise<{ id: string } | null>;
+    persist(id: string, digest: string, keyNumbers: Record<string, unknown>): Promise<void>;
+    release(shopId: string, weekStart: string): Promise<void>;
+    latest(shopId: string, beforeWeekStart: string): Promise<StoredInsight | null>;
   };
   ping(): Promise<void>;
 }
@@ -475,6 +483,43 @@ export function createRepos(sql: Sql): Repos {
       },
       async release(shopId, date) {
         await sql`delete from summary_runs where shop_id = ${shopId} and summary_date = ${date}::date`;
+      },
+    },
+    insights: {
+      async claim(shopId, weekStart) {
+        const inserted = await sql`
+          insert into insights (shop_id, week_start)
+          values (${shopId}, ${weekStart}::date)
+          on conflict (shop_id, week_start) do nothing
+          returning id
+        `;
+        if (inserted[0]) return { id: String(inserted[0].id) };
+        // Adopt a claim left by a crashed run: the row exists but has no digest.
+        const rows = await sql`
+          select id, digest from insights
+          where shop_id = ${shopId} and week_start = ${weekStart}::date
+          limit 1
+        `;
+        if (rows[0] && rows[0].digest == null) return { id: String(rows[0].id) };
+        return null;
+      },
+      async persist(id, digest, keyNumbers) {
+        await sql`
+          update insights set digest = ${digest}, key_numbers = ${JSON.stringify(keyNumbers)}::jsonb
+          where id = ${id}
+        `;
+      },
+      async release(shopId, weekStart) {
+        await sql`delete from insights where shop_id = ${shopId} and week_start = ${weekStart}::date`;
+      },
+      async latest(shopId, beforeWeekStart) {
+        const rows = await sql`
+          select * from insights
+          where shop_id = ${shopId} and week_start < ${beforeWeekStart}::date and digest is not null
+          order by week_start desc
+          limit 1
+        `;
+        return rows[0] ? mapInsight(rows[0]) : null;
       },
     },
     async ping() {

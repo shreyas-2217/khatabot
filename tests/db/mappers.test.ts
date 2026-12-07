@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mapDraft, mapEntry, mapShop } from "@/lib/db/mappers";
+import { mapDraft, mapEntry, mapInsight, mapShop } from "@/lib/db/mappers";
 
 describe("mappers", () => {
   it("keeps bigint chat ids as strings and converts numerics", () => {
@@ -60,5 +60,33 @@ describe("mappers", () => {
     expect(draft.status).toBe("clarifying");
     expect(draft.clarificationAttempts).toBe(1);
     expect(draft.parsedJson.entries).toEqual([]);
+  });
+
+  it("maps an insight row with key numbers and a digest", () => {
+    const insight = mapInsight({
+      id: "i1",
+      shop_id: "s1",
+      week_start: "2026-11-30",
+      digest: "Sales down 12% vs last week.",
+      key_numbers: { sales: 1200, salesDeltaPct: -12 },
+      created_at: new Date("2026-12-07T03:30:00Z"),
+    });
+    expect(insight.weekStart).toBe("2026-11-30");
+    expect(insight.digest).toContain("12%");
+    expect(insight.keyNumbers).toMatchObject({ sales: 1200 });
+  });
+
+  it("maps an undigested insight row and tolerates odd date shapes", () => {
+    const insight = mapInsight({
+      id: "i2",
+      shop_id: "s1",
+      week_start: new Date("2026-11-30T00:00:00Z"),
+      digest: null,
+      key_numbers: null,
+      created_at: new Date("2026-12-07T03:30:00Z"),
+    });
+    expect(insight.weekStart).toBe("2026-11-30");
+    expect(insight.digest).toBeNull();
+    expect(insight.keyNumbers).toEqual({});
   });
 });

@@ -18,6 +18,7 @@ import type {
   ParsedPayload,
   PendingDraft,
   Shop,
+  StoredInsight,
 } from "@/lib/db/types";
 import { parseEnv } from "@/lib/env";
 import { createLogger } from "@/lib/logger";
@@ -35,6 +36,7 @@ export interface FakeState {
   entries: Entry[];
   claims: string[];
   summaries: string[];
+  insights: StoredInsight[];
 }
 
 export type FakeRepos = Repos & { state: FakeState };
@@ -47,10 +49,11 @@ function cloneShop(shop: Shop): Shop {
 }
 
 export function createFakeRepos(options: { parsedToday?: number } = {}): FakeRepos {
-  const state: FakeState = { shops: [], drafts: [], entries: [], claims: [], summaries: [] };
+  const state: FakeState = { shops: [], drafts: [], entries: [], claims: [], summaries: [], insights: [] };
   let shopCount = 0;
   let draftCount = 0;
   let entryCount = 0;
+  let insightCount = 0;
 
   const repos = {
     shops: {
@@ -404,6 +407,43 @@ export function createFakeRepos(options: { parsedToday?: number } = {}): FakeRep
       async release(shopId: string, date: string): Promise<void> {
         const key = `${shopId}:${date}`;
         state.summaries = state.summaries.filter((item) => item !== key);
+      },
+    },
+
+    insights: {
+      async claim(shopId: string, weekStart: string): Promise<{ id: string } | null> {
+        const existing = state.insights.find(
+          (row) => row.shopId === shopId && row.weekStart === weekStart,
+        );
+        if (existing) return existing.digest == null ? { id: existing.id } : null;
+        const insight: StoredInsight = {
+          id: `insight-${++insightCount}`,
+          shopId,
+          weekStart,
+          digest: null,
+          keyNumbers: {},
+          createdAt: NOW,
+        };
+        state.insights.push(insight);
+        return { id: insight.id };
+      },
+      async persist(id: string, digest: string, keyNumbers: Record<string, unknown>): Promise<void> {
+        const row = state.insights.find((item) => item.id === id);
+        if (row) {
+          row.digest = digest;
+          row.keyNumbers = keyNumbers;
+        }
+      },
+      async release(shopId: string, weekStart: string): Promise<void> {
+        state.insights = state.insights.filter(
+          (row) => !(row.shopId === shopId && row.weekStart === weekStart),
+        );
+      },
+      async latest(shopId: string, beforeWeekStart: string): Promise<StoredInsight | null> {
+        const rows = state.insights
+          .filter((row) => row.shopId === shopId && row.weekStart < beforeWeekStart && row.digest != null)
+          .sort((a, b) => (a.weekStart < b.weekStart ? 1 : -1));
+        return rows[0] ? { ...rows[0] } : null;
       },
     },
 

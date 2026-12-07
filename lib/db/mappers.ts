@@ -8,6 +8,7 @@ import type {
   ParsedPayload,
   PendingDraft,
   Shop,
+  StoredInsight,
 } from "@/lib/db/types";
 
 type Row = Record<string, unknown>;
@@ -34,6 +35,23 @@ function asNullableNumber(value: unknown): number | null {
 
 function asDate(value: unknown): Date {
   return value instanceof Date ? value : new Date(String(value));
+}
+
+function asDateKey(value: unknown): string {
+  // date columns carry no time zone; keep the calendar date only.
+  if (value instanceof Date) return value.toISOString().slice(0, 10);
+  return String(value ?? "").slice(0, 10);
+}
+
+function asRecord(value: unknown): Record<string, unknown> {
+  if (typeof value === "string") {
+    try {
+      return JSON.parse(value) as Record<string, unknown>;
+    } catch {
+      return {};
+    }
+  }
+  return (value ?? {}) as Record<string, unknown>;
 }
 
 function asParsedPayload(value: unknown): ParsedPayload {
@@ -79,6 +97,17 @@ export function mapDraft(row: Row): PendingDraft {
     clarificationQuestion: asNullableString(row.clarification_question),
     clarificationAttempts: asNumber(row.clarification_attempts),
     expiresAt: asDate(row.expires_at),
+    createdAt: asDate(row.created_at),
+  };
+}
+
+export function mapInsight(row: Row): StoredInsight {
+  return {
+    id: asString(row.id),
+    shopId: asString(row.shop_id),
+    weekStart: asDateKey(row.week_start),
+    digest: asNullableString(row.digest),
+    keyNumbers: asRecord(row.key_numbers),
     createdAt: asDate(row.created_at),
   };
 }

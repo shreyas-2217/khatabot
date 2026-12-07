@@ -139,3 +139,13 @@ export interface CreditBookRow {
   oldestOutstandingAt: Date;
   daysOutstanding: number;
 }
+
+export interface StoredInsight {
+  id: string;
+  shopId: string;
+  /** Monday of the digested week, YYYY-MM-DD. */
+  weekStart: string;
+  digest: string | null;
+  keyNumbers: Record<string, unknown>;
+  createdAt: Date;
+}
