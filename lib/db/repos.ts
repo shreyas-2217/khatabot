@@ -1,11 +1,15 @@
 import type { Sql } from "@/lib/db/client";
+import { buildCreditBook } from "@/lib/db/credit-book";
 import { mapDraft, mapEntry, mapShop } from "@/lib/db/mappers";
 import type {
   ConfirmResult,
   CreditBalance,
+  CreditBookRow,
   DayPoint,
   DayStats,
   Entry,
+  EntryFilters,
+  EntryInsertInput,
   EntrySource,
   Language,
   OnboardingStep,
@@ -68,8 +72,11 @@ export interface Repos {
     daySeries(shopId: string, from: string, to: string): Promise<DayPoint[]>;
     topItems(shopId: string, from: string, to: string, limit: number): Promise<TopItem[]>;
     creditBalances(shopId: string): Promise<CreditBalance[]>;
+    creditBook(shopId: string, now: Date): Promise<CreditBookRow[]>;
     recent(shopId: string, limit: number): Promise<Entry[]>;
     range(shopId: string, from: string, to: string): Promise<Entry[]>;
+    list(shopId: string, filters: EntryFilters): Promise<Entry[]>;
+    insert(input: EntryInsertInput): Promise<Entry>;
     partyTransactions(shopId: string, partyName: string): Promise<PartyTransaction[]>;
   };
   updates: {
@@ -356,6 +363,25 @@ export function createRepos(sql: Sql): Repos {
           balance: Number(row.balance ?? 0),
         }));
       },
+      async creditBook(shopId, now) {
+        const rows = await sql`
+          select party_name, type, amount, created_at
+          from entries
+          where shop_id = ${shopId}
+            and type in ('credit_given', 'credit_received')
+            and party_name is not null
+          order by created_at asc
+        `;
+        return buildCreditBook(
+          rows.map((row) => ({
+            partyName: String(row.party_name),
+            type: String(row.type) as "credit_given" | "credit_received",
+            amount: Number(row.amount),
+            createdAt: new Date(row.created_at as string),
+          })),
+          now,
+        );
+      },
       async recent(shopId, limit) {
         const rows = await sql`
           select * from entries where shop_id = ${shopId} order by created_at desc limit ${limit}
@@ -370,6 +396,29 @@ export function createRepos(sql: Sql): Repos {
           order by created_at asc
         `;
         return rows.map(mapEntry);
+      },
+      async list(shopId, filters) {
+        const type = filters.type ?? null;
+        const rows = await sql`
+          select * from entries
+          where shop_id = ${shopId}
+            and (created_at at time zone 'Asia/Kolkata')::date between ${filters.from}::date and ${filters.to}::date
+            and (${type}::text is null or type = ${type})
+          order by created_at desc
+          limit ${filters.limit ?? 50}
+        `;
+        return rows.map(mapEntry);
+      },
+      async insert(input) {
+        const rows = await sql`
+          insert into entries
+            (shop_id, batch_id, type, item, quantity, amount, party_name, note, source)
+          values
+            (${input.shopId}, ${crypto.randomUUID()}, ${input.type}, ${input.item}, ${input.quantity},
+             ${input.amount}, ${input.partyName}, ${input.note}, ${input.source ?? "text"})
+          returning *
+        `;
+        return mapEntry(rows[0]);
       },
       async partyTransactions(shopId, partyName) {
         const rows = await sql`

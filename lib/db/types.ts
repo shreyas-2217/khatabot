@@ -104,3 +104,38 @@ export interface PartyTransaction {
   note: string | null;
   createdAt: Date;
 }
+
+export interface EntryFilters {
+  /** IST day key, YYYY-MM-DD, inclusive. */
+  from: string;
+  /** IST day key, YYYY-MM-DD, inclusive. */
+  to: string;
+  type?: EntryType;
+  limit?: number;
+}
+
+export interface EntryInsertInput {
+  shopId: string;
+  type: EntryType;
+  item: string | null;
+  quantity: number | null;
+  amount: number;
+  partyName: string | null;
+  note: string | null;
+  source?: EntrySource;
+}
+
+export interface CreditBookInputRow {
+  partyName: string;
+  type: "credit_given" | "credit_received";
+  amount: number;
+  createdAt: Date;
+}
+
+export interface CreditBookRow {
+  partyName: string;
+  balance: number;
+  /** Created_at of the oldest credit_given that is still (partly) unrepaid. */
+  oldestOutstandingAt: Date;
+  daysOutstanding: number;
+}

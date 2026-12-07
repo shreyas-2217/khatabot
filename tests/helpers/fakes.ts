@@ -1,11 +1,15 @@
 import { vi } from "vitest";
 import type { Repos } from "@/lib/db/repos";
+import { buildCreditBook } from "@/lib/db/credit-book";
 import type {
   ConfirmResult,
   CreditBalance,
+  CreditBookRow,
   DayPoint,
   DayStats,
   Entry,
+  EntryFilters,
+  EntryInsertInput,
   EntrySource,
   EntryType,
   Language,
@@ -299,6 +303,21 @@ export function createFakeRepos(options: { parsedToday?: number } = {}): FakeRep
         }
         return [...groups.values()].filter((item) => item.balance > 0).sort((a, b) => b.balance - a.balance);
       },
+      async creditBook(shopId: string, now: Date): Promise<CreditBookRow[]> {
+        const rows = state.entries
+          .filter((entry) => {
+            if (entry.shopId !== shopId || entry.partyName == null) return false;
+            return entry.type === "credit_given" || entry.type === "credit_received";
+          })
+          .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
+          .map((entry) => ({
+            partyName: entry.partyName as string,
+            type: entry.type as "credit_given" | "credit_received",
+            amount: entry.amount,
+            createdAt: entry.createdAt,
+          }));
+        return buildCreditBook(rows, now);
+      },
       async recent(shopId: string, limit: number): Promise<Entry[]> {
         return state.entries
           .filter((entry) => entry.shopId === shopId)
@@ -313,6 +332,38 @@ export function createFakeRepos(options: { parsedToday?: number } = {}): FakeRep
             return entry.shopId === shopId && key >= from && key <= to;
           })
           .map((entry) => ({ ...entry }));
+      },
+      async list(shopId: string, filters: EntryFilters): Promise<Entry[]> {
+        return state.entries
+          .filter((entry) => {
+            const key = istDateKey(entry.createdAt);
+            return (
+              entry.shopId === shopId &&
+              key >= filters.from &&
+              key <= filters.to &&
+              (filters.type == null || entry.type === filters.type)
+            );
+          })
+          .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+          .slice(0, filters.limit ?? 50)
+          .map((entry) => ({ ...entry }));
+      },
+      async insert(input: EntryInsertInput): Promise<Entry> {
+        const entry: Entry = {
+          id: `entry-${++entryCount}`,
+          shopId: input.shopId,
+          batchId: `batch-mcp-${entryCount}`,
+          type: input.type,
+          item: input.item,
+          quantity: input.quantity,
+          amount: input.amount,
+          partyName: input.partyName,
+          note: input.note,
+          source: input.source ?? "text",
+          createdAt: NOW,
+        };
+        state.entries.push(entry);
+        return { ...entry };
       },
       async partyTransactions(shopId: string, partyName: string) {
         return state.entries
