@@ -13,9 +13,11 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { z } from "zod";
 import { closeDb, getDb } from "@/lib/db/client";
 import { createRepos } from "@/lib/db/repos";
+import type { Repos } from "@/lib/db/repos";
 import { createLogger } from "@/lib/logger";
-import { parseMcpEnv } from "@/mcp/env";
+import { parseMcpEnv, type McpEnv } from "@/mcp/env";
 import {
+  addEntry,
   creditBook,
   dailySummary,
   exportCsv,
@@ -47,12 +49,15 @@ async function runTool(name: string, task: () => Promise<unknown>): Promise<Tool
   }
 }
 
-export function createMcpServer(): McpServer {
+export interface McpServerOptions {
+  env: McpEnv;
+  repos: Repos;
+  now?: () => Date;
+}
+
+export function createMcpServer({ env, repos, now = () => new Date() }: McpServerOptions): McpServer {
   const server = new McpServer({ name: "khatabot", version: "0.1.0" });
-  const env = parseMcpEnv(process.env);
-  const repos = createRepos(getDb(env.DATABASE_URL));
   const configuredShopId = env.KHATABOT_MCP_SHOP_ID;
-  const now = () => new Date();
 
   server.registerTool(
     "get_daily_summary",
@@ -131,13 +136,48 @@ export function createMcpServer(): McpServer {
       runTool("export_csv", () => exportCsv(repos, { configuredShopId, from, to })),
   );
 
+  // Read-only is the default posture: the write tool is not even registered
+  // unless KHATABOT_MCP_ALLOW_WRITES=1 is set explicitly.
+  if (env.KHATABOT_MCP_ALLOW_WRITES) {
+    server.registerTool(
+      "add_entry",
+      {
+        title: "Add entry",
+        description:
+          "Save one ledger entry (sale, expense, credit_given, or credit_received). A sale/expense needs an item; a credit entry needs a party_name. Amount is in rupees and must be positive.",
+        inputSchema: {
+          type: z.enum(["sale", "expense", "credit_given", "credit_received"]),
+          item: z.string().min(1).max(200).optional().describe("Item name (required for sale/expense)"),
+          quantity: z.number().positive().optional().describe("Units, when stated"),
+          amount: z.number().positive().describe("Total amount in rupees"),
+          party_name: z.string().min(1).max(120).optional().describe("Customer name (required for credit entries)"),
+          note: z.string().max(500).optional(),
+        },
+      },
+      async ({ type, item, quantity, amount, party_name, note }) =>
+        runTool("add_entry", () =>
+          addEntry(repos, {
+            configuredShopId,
+            entry: { type, item, quantity, amount, partyName: party_name, note },
+          }),
+        ),
+    );
+  }
+
   return server;
 }
 
 async function main(): Promise<void> {
-  const server = createMcpServer();
+  try {
+    process.loadEnvFile(".env.local");
+  } catch {
+    // .env.local is optional; DATABASE_URL may come from the environment.
+  }
+  const env = parseMcpEnv(process.env);
+  const repos = createRepos(getDb(env.DATABASE_URL));
+  const server = createMcpServer({ env, repos });
   await server.connect(new StdioServerTransport());
-  logger.info("mcp_started", { outcome: "started" });
+  logger.info("mcp_started", { outcome: env.KHATABOT_MCP_ALLOW_WRITES ? "started_writes" : "started_readonly" });
 
   const shutdown = async () => {
     await closeDb();

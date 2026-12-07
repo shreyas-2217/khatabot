@@ -272,3 +272,69 @@ export async function exportCsv(
     data,
   };
 }
+
+export interface AddEntryInput {
+  type: EntryType;
+  item?: string | null;
+  quantity?: number | null;
+  amount: number;
+  partyName?: string | null;
+  note?: string | null;
+}
+
+export interface AddEntryData {
+  shopId: string;
+  entry: ReturnType<typeof jsonEntry>;
+}
+
+function cleanText(value: string | null | undefined): string | null {
+  if (value == null) return null;
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
+/**
+ * Write tool (only registered when KHATABOT_MCP_ALLOW_WRITES=1). Validates the
+ * same rules as the Telegram parser's normalize step before inserting.
+ */
+export async function addEntry(
+  repos: Repos,
+  options: { configuredShopId?: string; shopId?: string; entry: AddEntryInput },
+): Promise<ToolPayload<AddEntryData>> {
+  const shop = await resolveShop(repos, options.configuredShopId, options.shopId);
+  const { type, amount } = options.entry;
+  const item = cleanText(options.entry.item);
+  const partyName = cleanText(options.entry.partyName);
+  const note = cleanText(options.entry.note);
+  const quantity = options.entry.quantity ?? null;
+
+  if (!Number.isFinite(amount) || amount <= 0) {
+    throw new McpToolError("amount must be a positive number.");
+  }
+  if (quantity != null && (!Number.isFinite(quantity) || quantity <= 0)) {
+    throw new McpToolError("quantity must be a positive number when provided.");
+  }
+  if ((type === "sale" || type === "expense") && !item) {
+    throw new McpToolError(`a ${type} needs an item.`);
+  }
+  if ((type === "credit_given" || type === "credit_received") && !partyName) {
+    throw new McpToolError(`a ${type} entry needs a party_name.`);
+  }
+
+  const entry = await repos.entries.insert({
+    shopId: shop.id,
+    type,
+    item: type === "sale" || type === "expense" ? item : null,
+    quantity: type === "sale" || type === "expense" ? quantity : null,
+    amount,
+    partyName,
+    note,
+  });
+
+  const label = type === "credit_given" ? "credit given" : type === "credit_received" ? "credit received" : type;
+  const what = item ?? partyName ?? "entry";
+  return {
+    summary: `${shop.name ?? "Your shop"}: saved ${label} — ${what} ₹${amount}`,
+    data: { shopId: shop.id, entry: jsonEntry(entry) },
+  };
+}

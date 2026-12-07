@@ -16,9 +16,29 @@ Read-only by default. `add_entry` (the one write tool) stays disabled unless you
 | `list_entries(from, to, type?, limit?)` | Raw entries in a range, filterable by `sale` / `expense` / `credit_given` / `credit_received` |
 | `get_credit_book()` | Outstanding udhaar per customer with balance and days outstanding |
 | `export_csv(from, to)` | The same CSV the dashboard downloads, as text |
-| `add_entry(...)` | **Write tool. Disabled by default** — needs `KHATABOT_MCP_ALLOW_WRITES=1` |
+| `add_entry(type, item?, quantity?, amount, party_name?, note?)` | **Write tool. Not registered at all unless `KHATABOT_MCP_ALLOW_WRITES=1`** |
 
 Every tool returns structured JSON plus a one-line human `summary`.
+
+### Enabling writes
+
+`add_entry` follows the same rules as the Telegram bot: a sale/expense needs an
+`item`, a credit entry needs a `party_name`, and `amount` must be positive.
+Enable it only if you actually want an agent to write to your ledger:
+
+```bash
+# shell
+KHATABOT_MCP_ALLOW_WRITES=1 npm run mcp
+
+# OpenCode: add to the environment block
+"environment": {
+  "DATABASE_URL": "postgres://...",
+  "KHATABOT_MCP_ALLOW_WRITES": "1"
+}
+
+# Claude Code
+claude mcp add khatabot -e DATABASE_URL="..." -e KHATABOT_MCP_ALLOW_WRITES=1 -- npm run mcp
+```
 
 ## Environment
 
@@ -26,7 +46,7 @@ Every tool returns structured JSON plus a one-line human `summary`.
 |----------|----------|---------|
 | `DATABASE_URL` | yes | Same Supabase pooled Postgres URL the app uses |
 | `KHATABOT_MCP_SHOP_ID` | no | Pins every tool to one shop UUID. Without it the server auto-detects a single shop, and refuses with the shop list if several exist |
-| `KHATABOT_MCP_ALLOW_WRITES` | no | `1` enables the `add_entry` write tool. Leave unset for read-only |
+| `KHATABOT_MCP_ALLOW_WRITES` | no | `1` registers the `add_entry` write tool. Without it the server is read-only |
 
 ## Connect from OpenCode
 
