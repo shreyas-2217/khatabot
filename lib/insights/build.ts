@@ -1,4 +1,11 @@
-import type { CreditBookRow, DayPoint, Language, StoredInsight, TopItem } from "@/lib/db/types";
+import type {
+  CreditBookRow,
+  DayPoint,
+  ItemPriceWeek,
+  Language,
+  StoredInsight,
+  TopItem,
+} from "@/lib/db/types";
 import { escapeHtml, fill, formatMoney } from "@/lib/format";
 import { t } from "@/lib/i18n/messages";
 import { formatDateKey } from "@/lib/time";
@@ -8,11 +15,7 @@ export interface WeekData {
   topItems: TopItem[];
 }
 
-export interface ItemPriceWeek {
-  item: string;
-  weekStart: string;
-  avgPrice: number;
-}
+export type { ItemPriceWeek };
 
 export interface WeeklyInsightInput {
   shopName: string | null;
@@ -26,7 +29,7 @@ export interface WeeklyInsightInput {
   pastInsight: StoredInsight | null;
 }
 
-export interface InsightKeyNumbers {
+export type InsightKeyNumbers = {
   sales: number;
   expenses: number;
   profit: number;
@@ -34,7 +37,7 @@ export interface InsightKeyNumbers {
   creditReceived: number;
   salesDeltaPct: number | null;
   topItem: string | null;
-}
+};
 
 export interface WeeklyInsight {
   digest: string;

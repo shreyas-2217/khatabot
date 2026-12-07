@@ -12,6 +12,7 @@ import type {
   EntryInsertInput,
   EntrySource,
   EntryType,
+  ItemPriceWeek,
   Language,
   OnboardingStep,
   ParsedEntry,
@@ -28,7 +29,7 @@ import type { TelegramApi, InlineKeyboardMarkup } from "@/lib/telegram/api";
 import type { BotContext } from "@/lib/telegram/context";
 import type { TelegramMessage, TelegramUpdate } from "@/lib/telegram/update";
 import type { WebhookDeps } from "@/lib/telegram/webhook";
-import { addDaysToKey, istDateKey } from "@/lib/time";
+import { addDaysToKey, istDateKey, istDayOfWeek, lastCompletedIstWeekStart } from "@/lib/time";
 
 export interface FakeState {
   shops: Shop[];
@@ -321,6 +322,29 @@ export function createFakeRepos(options: { parsedToday?: number } = {}): FakeRep
           }));
         return buildCreditBook(rows, now);
       },
+      async weeklyItemPrices(shopId: string, from: string): Promise<ItemPriceWeek[]> {
+        const groups = new Map<string, { item: string; weekStart: string; amount: number; quantity: number }>();
+        for (const entry of state.entries) {
+          if (entry.shopId !== shopId || entry.type !== "sale" || entry.item == null || entry.quantity == null) {
+            continue;
+          }
+          const dayKey = istDateKey(entry.createdAt);
+          if (dayKey < from) continue;
+          const weekStart = addDaysToKey(dayKey, -istDayOfWeek(entry.createdAt));
+          const key = `${entry.item.toLowerCase()}:${weekStart}`;
+          const current = groups.get(key) ?? { item: entry.item, weekStart, amount: 0, quantity: 0 };
+          current.amount += entry.amount;
+          current.quantity += entry.quantity;
+          groups.set(key, current);
+        }
+        return [...groups.values()]
+          .map((group) => ({
+            item: group.item,
+            weekStart: group.weekStart,
+            avgPrice: group.quantity > 0 ? group.amount / group.quantity : 0,
+          }))
+          .sort((a, b) => (a.weekStart < b.weekStart ? -1 : 1));
+      },
       async recent(shopId: string, limit: number): Promise<Entry[]> {
         return state.entries
           .filter((entry) => entry.shopId === shopId)
@@ -444,6 +468,10 @@ export function createFakeRepos(options: { parsedToday?: number } = {}): FakeRep
           .filter((row) => row.shopId === shopId && row.weekStart < beforeWeekStart && row.digest != null)
           .sort((a, b) => (a.weekStart < b.weekStart ? 1 : -1));
         return rows[0] ? { ...rows[0] } : null;
+      },
+      async byWeek(shopId: string, weekStart: string): Promise<StoredInsight | null> {
+        const row = state.insights.find((item) => item.shopId === shopId && item.weekStart === weekStart);
+        return row ? { ...row } : null;
       },
     },
 
@@ -794,6 +822,50 @@ export function makeCronDeps(options: {
 
   const originalRelease = repos.summaries.release.bind(repos.summaries);
   repos.summaries.release = vi.fn(originalRelease);
+
+  return {
+    repos,
+    telegram,
+    logger: createLogger(() => {}),
+    now: () => NOW,
+  };
+}
+
+export function makeWeeklyCronDeps(options: {
+  shops: number;
+  alreadyClaimed?: number;
+  failSend?: boolean;
+}) {
+  const repos = createFakeRepos();
+  const weekStart = lastCompletedIstWeekStart(NOW);
+  for (let index = 0; index < options.shops; index += 1) {
+    repos.state.shops.push(
+      makeShop({ id: `shop-${index + 1}`, telegramChatId: String(100 + index) }),
+    );
+  }
+  for (let index = 0; index < (options.alreadyClaimed ?? 0); index += 1) {
+    // A stored digest for this week blocks a re-claim.
+    repos.state.insights.push({
+      id: `stored-${index + 1}`,
+      shopId: `shop-${index + 1}`,
+      weekStart,
+      digest: "stored weekly digest",
+      keyNumbers: {},
+      createdAt: NOW,
+    });
+  }
+
+  const telegram = createFakeTelegram();
+  if (options.failSend) {
+    telegram.sendMessage = vi.fn(async () => {
+      throw new Error("send failed");
+    });
+  }
+
+  const originalPersist = repos.insights.persist.bind(repos.insights);
+  repos.insights.persist = vi.fn(originalPersist);
+  const originalInsightRelease = repos.insights.release.bind(repos.insights);
+  repos.insights.release = vi.fn(originalInsightRelease);
 
   return {
     repos,

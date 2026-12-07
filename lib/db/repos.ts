@@ -11,6 +11,7 @@ import type {
   EntryFilters,
   EntryInsertInput,
   EntrySource,
+  ItemPriceWeek,
   Language,
   OnboardingStep,
   ParsedPayload,
@@ -74,6 +75,7 @@ export interface Repos {
     topItems(shopId: string, from: string, to: string, limit: number): Promise<TopItem[]>;
     creditBalances(shopId: string): Promise<CreditBalance[]>;
     creditBook(shopId: string, now: Date): Promise<CreditBookRow[]>;
+    weeklyItemPrices(shopId: string, from: string): Promise<ItemPriceWeek[]>;
     recent(shopId: string, limit: number): Promise<Entry[]>;
     range(shopId: string, from: string, to: string): Promise<Entry[]>;
     list(shopId: string, filters: EntryFilters): Promise<Entry[]>;
@@ -95,6 +97,7 @@ export interface Repos {
     persist(id: string, digest: string, keyNumbers: Record<string, unknown>): Promise<void>;
     release(shopId: string, weekStart: string): Promise<void>;
     latest(shopId: string, beforeWeekStart: string): Promise<StoredInsight | null>;
+    byWeek(shopId: string, weekStart: string): Promise<StoredInsight | null>;
   };
   ping(): Promise<void>;
 }
@@ -390,6 +393,31 @@ export function createRepos(sql: Sql): Repos {
           now,
         );
       },
+      async weeklyItemPrices(shopId, from) {
+        // date_trunc('week') starts on Monday, matching the insight week start.
+        const rows = await sql`
+          select
+            min(item) as item,
+            date_trunc('week', (created_at at time zone 'Asia/Kolkata'))::date as week_start,
+            sum(amount) / nullif(sum(quantity), 0) as avg_price
+          from entries
+          where shop_id = ${shopId}
+            and type = 'sale'
+            and item is not null
+            and quantity is not null
+            and (created_at at time zone 'Asia/Kolkata')::date >= ${from}::date
+          group by lower(item), week_start
+          order by week_start asc
+        `;
+        return rows.map((row) => ({
+          item: String(row.item),
+          weekStart:
+            row.week_start instanceof Date
+              ? row.week_start.toISOString().slice(0, 10)
+              : String(row.week_start).slice(0, 10),
+          avgPrice: Number(row.avg_price ?? 0),
+        }));
+      },
       async recent(shopId, limit) {
         const rows = await sql`
           select * from entries where shop_id = ${shopId} order by created_at desc limit ${limit}
@@ -517,6 +545,14 @@ export function createRepos(sql: Sql): Repos {
           select * from insights
           where shop_id = ${shopId} and week_start < ${beforeWeekStart}::date and digest is not null
           order by week_start desc
+          limit 1
+        `;
+        return rows[0] ? mapInsight(rows[0]) : null;
+      },
+      async byWeek(shopId, weekStart) {
+        const rows = await sql`
+          select * from insights
+          where shop_id = ${shopId} and week_start = ${weekStart}::date
           limit 1
         `;
         return rows[0] ? mapInsight(rows[0]) : null;

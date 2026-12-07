@@ -52,3 +52,29 @@ it("asks for /start when there is no shop", async () => {
   await handleCommand(ctx, "99", "/today", null);
   expect(telegram.calls.at(-1)?.text).toContain("/start");
 });
+
+it("sends a fresh weekly insight for an empty week", async () => {
+  const { ctx, repos, telegram } = makeCtx();
+  const shop = makeShop();
+  await handleCommand(ctx, shop.telegramChatId, "/weekly", shop);
+  expect(telegram.calls.at(-1)?.text).toContain("Weekly insight");
+  expect(telegram.calls.at(-1)?.text).toContain("No entries last week");
+  // Read-only: nothing was claimed or persisted.
+  expect(repos.state.insights).toHaveLength(0);
+});
+
+it("resends the stored weekly digest without rebuilding", async () => {
+  const { ctx, repos, telegram } = makeCtx();
+  const shop = makeShop();
+  // Fakes' NOW is Thu 5 Nov 2026 IST → last completed week starts Mon 26 Oct.
+  repos.state.insights.push({
+    id: "insight-1",
+    shopId: shop.id,
+    weekStart: "2026-10-26",
+    digest: "stored weekly digest",
+    keyNumbers: {},
+    createdAt: new Date("2026-11-05T10:00:00+05:30"),
+  });
+  await handleCommand(ctx, shop.telegramChatId, "/weekly", shop);
+  expect(telegram.calls.at(-1)?.text).toBe("stored weekly digest");
+});

@@ -149,3 +149,10 @@ export interface StoredInsight {
   keyNumbers: Record<string, unknown>;
   createdAt: Date;
 }
+
+export interface ItemPriceWeek {
+  item: string;
+  /** Monday of the week the average price was computed for, YYYY-MM-DD. */
+  weekStart: string;
+  avgPrice: number;
+}

@@ -59,4 +59,26 @@ describe("fake repos entries", () => {
     expect(book).toHaveLength(1);
     expect(book[0]).toMatchObject({ partyName: "Ramesh", balance: 200, daysOutstanding: 10 });
   });
+
+  it("weeklyItemPrices groups sales by item and IST week", async () => {
+    const repos = createFakeRepos();
+    const shop = makeShop();
+    repos.state.entries.push(
+      // Week of Mon 30 Nov: 2 tea for 40 + 1 tea for 20 → avg 20
+      { id: "p1", shopId: shop.id, batchId: "b1", type: "sale", item: "Tea", quantity: 2, amount: 40, partyName: null, note: null, source: "text", createdAt: new Date("2026-12-01T10:00:00+05:30") },
+      { id: "p2", shopId: shop.id, batchId: "b1", type: "sale", item: "tea", quantity: 1, amount: 20, partyName: null, note: null, source: "text", createdAt: new Date("2026-12-03T10:00:00+05:30") },
+      // Week of Mon 23 Nov: 1 tea for 10 → avg 10
+      { id: "p3", shopId: shop.id, batchId: "b1", type: "sale", item: "tea", quantity: 1, amount: 10, partyName: null, note: null, source: "text", createdAt: new Date("2026-11-24T10:00:00+05:30") },
+      // Expenses and quantity-less sales are excluded
+      { id: "p4", shopId: shop.id, batchId: "b1", type: "expense", item: "tea", quantity: 1, amount: 10, partyName: null, note: null, source: "text", createdAt: new Date("2026-12-01T10:00:00+05:30") },
+      { id: "p5", shopId: shop.id, batchId: "b1", type: "sale", item: "coffee", quantity: null, amount: 50, partyName: null, note: null, source: "text", createdAt: new Date("2026-12-01T10:00:00+05:30") },
+    );
+
+    const prices = await repos.entries.weeklyItemPrices(shop.id, "2026-11-23");
+    expect(prices).toHaveLength(2);
+    const current = prices.find((row) => row.weekStart === "2026-11-30");
+    expect(current).toMatchObject({ item: "Tea", avgPrice: 20 });
+    const previous = prices.find((row) => row.weekStart === "2026-11-23");
+    expect(previous).toMatchObject({ item: "tea", avgPrice: 10 });
+  });
 });

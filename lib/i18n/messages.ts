@@ -97,7 +97,7 @@ const en: Messages = {
     "Welcome, {name}! Send a sale, expense, or credit in English, Hindi, or Kannada — by text or voice.",
   welcomeBack: "Welcome back! Send a sale, expense, or credit whenever you're ready.",
   help:
-    "Here is what I can do:\n• Send a sale, expense, or credit in text or voice\n• /today — today's totals\n• /summary — this evening's summary\n• /dashboard — open your dashboard\n• /undo — remove the last saved batch\n• /cancel — discard a pending entry\n• /language — change language\n\nEvery entry is shown to you before it is saved.",
+    "Here is what I can do:\n• Send a sale, expense, or credit in text or voice\n• /today — today's totals\n• /summary — this evening's summary\n• /weekly — last week's insight\n• /dashboard — open your dashboard\n• /undo — remove the last saved batch\n• /cancel — discard a pending entry\n• /language — change language\n\nEvery entry is shown to you before it is saved.",
   unknownCommand: "I don't know that command. Send /help to see what I can do.",
   languageUpdated: "Language updated.",
   examples: 'Try: "5 biscuit packets sold 50 rupees" or "bought rice 2000".',
@@ -185,7 +185,7 @@ const hi: Messages = {
     "स्वागत है, {name}! बिक्री, खर्च या उधार अंग्रेज़ी, हिंदी या कन्नड़ में टेक्स्ट या वॉइस से भेजें।",
   welcomeBack: "वापस स्वागत है! जब चाहें बिक्री, खर्च या उधार भेजें।",
   help:
-    "मैं यह कर सकता हूँ:\n• बिक्री, खर्च या उधार टेक्स्ट/वॉइस में\n• /today — आज का हिसाब\n• /summary — आज का सारांश\n• /dashboard — डैशबोर्ड\n• /undo — पिछला बैच हटाएँ\n• /cancel — मौजूदा एंट्री रद्द करें\n• /language — भाषा बदलें\n\nहर एंट्री सेव होने से पहले आपको दिखाई जाएगी।",
+    "मैं यह कर सकता हूँ:\n• बिक्री, खर्च या उधार टेक्स्ट/वॉइस में\n• /today — आज का हिसाब\n• /summary — आज का सारांश\n• /weekly — पिछले हफ्ते का विश्लेषण\n• /dashboard — डैशबोर्ड\n• /undo — पिछला बैच हटाएँ\n• /cancel — मौजूदा एंट्री रद्द करें\n• /language — भाषा बदलें\n\nहर एंट्री सेव होने से पहले आपको दिखाई जाएगी।",
   unknownCommand: "यह कमांड मुझे नहीं पता। /help भेजें।",
   languageUpdated: "भाषा बदल गई।",
   examples: 'जैसे: "5 बिस्किट पैकेट 50 रुपये में बेचे" या "2000 का चावल खरीदा"।',
@@ -273,7 +273,7 @@ const kn: Messages = {
     "ಸ್ವಾಗತ, {name}! ಮಾರಾಟ, ಖರ್ಚು ಅಥವಾ ಉಧಾರವನ್ನು ಇಂಗ್ಲಿಷ್, ಹಿಂದಿ ಅಥವಾ ಕನ್ನಡದಲ್ಲಿ ಟೆಕ್ಸ್ಟ್/ಧ್ವನಿಯಲ್ಲಿ ಕಳುಹಿಸಿ.",
   welcomeBack: "ಮತ್ತೆ ಸ್ವಾಗತ! ಯಾವಾಗ ಬೇಕಾದರೂ ಮಾರಾಟ, ಖರ್ಚು ಅಥವಾ ಉಧಾರ ಕಳುಹಿಸಿ.",
   help:
-    "ನಾನು ಇದನ್ನು ಮಾಡಬಲ್ಲೆ:\n• ಮಾರಾಟ, ಖರ್ಚು, ಉಧಾರ — ಟೆಕ್ಸ್ಟ್/ಧ್ವನಿ\n• /today — ಇಂದಿನ ಲೆಕ್ಕ\n• /summary — ಇಂದಿನ ಸಾರಾಂಶ\n• /dashboard — ಡ್ಯಾಶ್‌ಬೋರ್ಡ್\n• /undo — ಕೊನೆಯ ಬ್ಯಾಚ್ ತೆಗೆದುಹಾಕಿ\n• /cancel — ಬಾಕಿ ನಮೂದು ರದ್ದುಮಾಡಿ\n• /language — ಭಾಷೆ ಬದಲಿಸಿ\n\nಪ್ರತಿ ನಮೂದು ಉಳಿಸುವ ಮೊದಲು ನಿಮಗೆ ತೋರಿಸಲಾಗುತ್ತದೆ.",
+    "ನಾನು ಇದನ್ನು ಮಾಡಬಲ್ಲೆ:\n• ಮಾರಾಟ, ಖರ್ಚು, ಉಧಾರ — ಟೆಕ್ಸ್ಟ್/ಧ್ವನಿ\n• /today — ಇಂದಿನ ಲೆಕ್ಕ\n• /summary — ಇಂದಿನ ಸಾರಾಂಶ\n• /weekly — ಕಳೆದ ವಾರದ ವಿಶ್ಲೇಷಣೆ\n• /dashboard — ಡ್ಯಾಶ್‌ಬೋರ್ಡ್\n• /undo — ಕೊನೆಯ ಬ್ಯಾಚ್ ತೆಗೆದುಹಾಕಿ\n• /cancel — ಬಾಕಿ ನಮೂದು ರದ್ದುಮಾಡಿ\n• /language — ಭಾಷೆ ಬದಲಿಸಿ\n\nಪ್ರತಿ ನಮೂದು ಉಳಿಸುವ ಮೊದಲು ನಿಮಗೆ ತೋರಿಸಲಾಗುತ್ತದೆ.",
   unknownCommand: "ಈ ಆಜ್ಞೆ ನನಗೆ ಗೊತ್ತಿಲ್ಲ. /help ಕಳುಹಿಸಿ.",
   languageUpdated: "ಭಾಷೆ ಬದಲಾಗಿದೆ.",
   examples: 'ಉದಾ: "5 ಬಿಸ್ಕೆಟ್ ಪ್ಯಾಕೆಟ್ 50 ರೂಪಾಯಿಗೆ ಮಾರಿದೆ" ಅಥವಾ "2000 ರೂಪಾಯಿ ಅಕ್ಕಿ ಖರೀದಿಸಿದೆ".',

@@ -1,9 +1,10 @@
 import type { Language, PartyTransaction, Shop } from "@/lib/db/types";
 import { buildDashboardUrl, signDashboardToken } from "@/lib/dashboard/token";
 import { escapeHtml, fill, formatMoney } from "@/lib/format";
+import { composeWeeklyInsight } from "@/lib/insights/compose";
 import { t } from "@/lib/i18n/messages";
 import { buildDaySummary } from "@/lib/summary/build";
-import { addDaysToKey, formatDateKey, istDateKey, startOfIstMonth } from "@/lib/time";
+import { addDaysToKey, formatDateKey, istDateKey, lastCompletedIstWeekStart, startOfIstMonth } from "@/lib/time";
 import type { BotContext } from "@/lib/telegram/context";
 import { formatUndoPreview } from "@/lib/telegram/format";
 import { dashboardKeyboard, languageKeyboard, undoKeyboard } from "@/lib/telegram/keyboards";
@@ -200,6 +201,20 @@ export async function handleCommand(
     const toKey = istDateKey(now);
     const fromKey = startOfIstMonth(now);
     await sendRangeSummary(ctx, shop, fromKey, toKey, messages.thisMonthTitle);
+    return;
+  }
+
+  if (command === "/weekly") {
+    // Read-only: resend the cron's stored digest when it exists, otherwise
+    // build fresh without claiming or persisting anything.
+    const weekStart = lastCompletedIstWeekStart(ctx.now());
+    const stored = await ctx.repos.insights.byWeek(shop.id, weekStart);
+    if (stored?.digest) {
+      await ctx.telegram.sendMessage(shop.telegramChatId, stored.digest);
+      return;
+    }
+    const { digest } = await composeWeeklyInsight(ctx.repos, shop, ctx.now());
+    await ctx.telegram.sendMessage(shop.telegramChatId, digest);
     return;
   }
 

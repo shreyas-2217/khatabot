@@ -50,3 +50,18 @@ export function startOfIstMonth(date: Date): string {
   const [year, month] = key.split("-");
   return `${year}-${month}-01`;
 }
+
+/** Day of week in IST, 0 = Monday through 6 = Sunday. */
+export function istDayOfWeek(date: Date): number {
+  const [year, month, day] = istDateKey(date).split("-").map(Number);
+  const utcDay = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
+  return utcDay === 0 ? 6 : utcDay - 1;
+}
+
+/**
+ * Monday of the last fully finished week (Mon–Sun) in IST. Always strictly
+ * before the current week, so the returned week is complete on any day.
+ */
+export function lastCompletedIstWeekStart(date: Date): string {
+  return addDaysToKey(istDateKey(date), -(istDayOfWeek(date) + 7));
+}
