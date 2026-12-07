@@ -34,6 +34,8 @@ export interface GeminiClientOptions {
   apiKey: string;
   model: string;
   fetchImpl?: typeof fetch;
+  /** Injectable delay for tests. Defaults to a real setTimeout. */
+  sleep?: (ms: number) => Promise<void>;
 }
 
 const ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/interactions";
@@ -41,11 +43,17 @@ const API_REVISION = "2026-05-20";
 const TIMEOUT_MS = 20_000;
 const FAST_FAIL_MS = 4_000;
 const RETRYABLE_STATUSES = new Set([502, 503, 504]);
+const RATE_LIMIT_RETRIES = 2;
+const RATE_LIMIT_BASE_DELAY_MS = 400;
+
+const defaultSleep = (ms: number): Promise<void> =>
+  new Promise((resolve) => setTimeout(resolve, ms));
 
 export function createGeminiClient({
   apiKey,
   model,
   fetchImpl = fetch,
+  sleep = defaultSleep,
 }: GeminiClientOptions): GeminiClient {
   return {
     async generate({ prompt, audio }) {
@@ -87,6 +95,12 @@ export function createGeminiClient({
         const startedAt = Date.now();
         response = await send();
         if (RETRYABLE_STATUSES.has(response.status) && Date.now() - startedAt < FAST_FAIL_MS) {
+          response = await send();
+        }
+        // The free tier also rate-limits per minute (429). Back off briefly and retry a
+        // couple of times before giving up, so a short burst does not fail the user.
+        for (let attempt = 1; response.status === 429 && attempt <= RATE_LIMIT_RETRIES; attempt += 1) {
+          await sleep(RATE_LIMIT_BASE_DELAY_MS * 2 ** (attempt - 1));
           response = await send();
         }
       } catch (error) {

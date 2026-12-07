@@ -21,13 +21,35 @@ it("sends the Interactions request with schema, audio, and store false", async (
   expect(body.input[1]).toMatchObject({ type: "audio", mime_type: "audio/ogg" });
 });
 
-it("maps 429 to rate_limited", async () => {
+it("backs off twice on repeated 429s, then reports rate_limited", async () => {
+  const sleeps: number[] = [];
+  const fetchImpl = vi.fn(async () => new Response("", { status: 429 }));
   const client = createGeminiClient({
     apiKey: "k",
     model: "m",
-    fetchImpl: async () => new Response("", { status: 429 }),
+    fetchImpl,
+    sleep: async (ms) => {
+      sleeps.push(ms);
+    },
   });
   await expect(client.generate({ prompt: "p" })).rejects.toMatchObject({ code: "rate_limited" });
+  expect(fetchImpl).toHaveBeenCalledTimes(3);
+  expect(sleeps).toEqual([400, 800]);
+});
+
+it("recovers when a 429 is followed by a successful response", async () => {
+  const fetchImpl = vi
+    .fn()
+    .mockResolvedValueOnce(new Response("", { status: 429 }))
+    .mockResolvedValueOnce(new Response(JSON.stringify({ output_text: "{}" }), { status: 200 }));
+  const client = createGeminiClient({
+    apiKey: "k",
+    model: "m",
+    fetchImpl,
+    sleep: async () => {},
+  });
+  await expect(client.generate({ prompt: "p" })).resolves.toMatchObject({ output_text: "{}" });
+  expect(fetchImpl).toHaveBeenCalledTimes(2);
 });
 
 it("maps 504 to timeout", async () => {
