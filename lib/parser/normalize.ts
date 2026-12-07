@@ -43,7 +43,7 @@ function cleanQuantity(value: number | null): number | null {
   return value;
 }
 
-function missingField(entry: ParsedEntry): "amount" | "item" | "party" | null {
+export function missingField(entry: ParsedEntry): "amount" | "item" | "party" | null {
   if (cleanAmount(entry.amount) == null) return "amount";
   if (entry.type === "sale" || entry.type === "expense") {
     if (!cleanText(entry.item)) return "item";

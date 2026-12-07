@@ -9,6 +9,10 @@ const envSchema = z.object({
   DASHBOARD_LINK_SECRET: z.string().min(32),
   CRON_SECRET: z.string().min(8),
   APP_URL: z.string().url(),
+  OFFLINE_PARSER: z
+    .enum(["0", "1"])
+    .default("0")
+    .transform((value) => value === "1"),
   PER_CHAT_DAILY_LIMIT: z.coerce.number().int().positive().default(30),
   BOT_BLOCKLIST: z
     .string()

@@ -5,6 +5,7 @@ import { getEnv } from "@/lib/env";
 import { createLogger } from "@/lib/logger";
 import { createGeminiClient } from "@/lib/parser/gemini";
 import { createParser } from "@/lib/parser";
+import { createOfflineParser } from "@/lib/parser/offline";
 import { createTelegramApi } from "@/lib/telegram/api";
 import type { BotContext } from "@/lib/telegram/context";
 import { createUpdateHandler } from "@/lib/telegram/handlers";
@@ -18,9 +19,11 @@ export async function POST(request: Request): Promise<Response> {
   const repos = createRepos(getDb(env.DATABASE_URL));
   const logger = createLogger();
   const telegram = createTelegramApi(env.TELEGRAM_BOT_TOKEN);
-  const parser = createParser({
-    gemini: createGeminiClient({ apiKey: env.GEMINI_API_KEY, model: env.GEMINI_MODEL }),
-  });
+  const parser = env.OFFLINE_PARSER
+    ? createOfflineParser()
+    : createParser({
+        gemini: createGeminiClient({ apiKey: env.GEMINI_API_KEY, model: env.GEMINI_MODEL }),
+      });
 
   const context: BotContext = {
     repos,
