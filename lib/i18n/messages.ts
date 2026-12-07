@@ -74,6 +74,15 @@ export interface Messages {
   partyStatement: string;
   partyNotFound: string;
   noTransactions: string;
+  weeklyTitle: string;
+  weeklyNoData: string;
+  weeklyDeltaUp: string;
+  weeklyDeltaDown: string;
+  weeklyDeltaFlat: string;
+  weeklyTopItemChanged: string;
+  weeklyCreditAging: string;
+  weeklyPriceChanges: string;
+  weeklyUnusualDay: string;
 }
 
 const en: Messages = {
@@ -153,6 +162,15 @@ const en: Messages = {
   partyStatement: "Statement for {party}",
   partyNotFound: "No transactions found for \"{party}\". Check the name and try again.",
   noTransactions: "No transactions in this period.",
+  weeklyTitle: "Weekly insight",
+  weeklyNoData: "No entries last week.",
+  weeklyDeltaUp: "up {pct}% vs last week",
+  weeklyDeltaDown: "down {pct}% vs last week",
+  weeklyDeltaFlat: "flat vs last week",
+  weeklyTopItemChanged: "Top item changed from {prev} to {current}",
+  weeklyCreditAging: "Udhaar over 7 days",
+  weeklyPriceChanges: "Price changes",
+  weeklyUnusualDay: "Most unusual day: {date} — {amount} sales vs {average} average",
 };
 
 const hi: Messages = {
@@ -232,6 +250,15 @@ const hi: Messages = {
   partyStatement: "{party} का हिसाब",
   partyNotFound: "\"{party}\" के लिए कोई लेनदेन नहीं मिला। नाम जाँचें और फिर कोशिश करें।",
   noTransactions: "इस अवधि में कोई लेनदेन नहीं।",
+  weeklyTitle: "साप्ताहिक विश्लेषण",
+  weeklyNoData: "पिछले हफ्ते कोई एंट्री नहीं।",
+  weeklyDeltaUp: "पिछले हफ्ते से {pct}% ज़्यादा",
+  weeklyDeltaDown: "पिछले हफ्ते से {pct}% कम",
+  weeklyDeltaFlat: "पिछले हफ्ते जितना ही",
+  weeklyTopItemChanged: "टॉप आइटम {prev} से {current} हो गया",
+  weeklyCreditAging: "7 दिन से पुराना उधार",
+  weeklyPriceChanges: "कीमत बदलाव",
+  weeklyUnusualDay: "सबसे असामान्य दिन: {date} — {amount} बिक्री, औसत {average}",
 };
 
 const kn: Messages = {
@@ -311,6 +338,15 @@ const kn: Messages = {
   partyStatement: "{party} ಅವರ ಹಿಸಾಬ",
   partyNotFound: "\"{party}\" ಗಾಗಿ ಯಾವುದೇ ವ್ಯವಹಾರ ಕಂಡುಬಂದಿಲ್ಲ. ಹೆಸರು ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
   noTransactions: "ಈ ಅವಧಿಯಲ್ಲಿ ಯಾವುದೇ ವ್ಯವಹಾರವಿಲ್ಲ.",
+  weeklyTitle: "ಸಾಪ್ತಾಹಿಕ ವಿಶ್ಲೇಷಣೆ",
+  weeklyNoData: "ಕಳೆದ ವಾರ ಯಾವುದೇ ನಮೂದು ಇಲ್ಲ.",
+  weeklyDeltaUp: "ಕಳೆದ ವಾರಕ್ಕಿಂತ {pct}% ಹೆಚ್ಚು",
+  weeklyDeltaDown: "ಕಳೆದ ವಾರಕ್ಕಿಂತ {pct}% ಕಡಿಮೆ",
+  weeklyDeltaFlat: "ಕಳೆದ ವಾರದಷ್ಟೇ",
+  weeklyTopItemChanged: "ಪ್ರಮುಖ ವಸ್ತು {prev} ದಿಂದ {current} ಗೆ ಬದಲಾಗಿದೆ",
+  weeklyCreditAging: "7 ದಿನಗಳಿಂದ ಹಳೆಯ ಉಧಾರ",
+  weeklyPriceChanges: "ಬೆಲೆ ಬದಲಾವಣೆ",
+  weeklyUnusualDay: "ಅತ್ಯಂತ ಅಸಾಮಾನ್ಯ ದಿನ: {date} — {amount} ಮಾರಾಟ, ಸರಾಸರಿ {average}",
 };
 
 const records: Record<Language, Messages> = { en, hi, kn };
