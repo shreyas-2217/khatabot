@@ -13,8 +13,8 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       reporter: ["text", "html"],
-      include: ["lib/**/*.ts"],
-      exclude: ["lib/db/client.ts"],
+      include: ["lib/**/*.ts", "mcp/**/*.ts"],
+      exclude: ["lib/db/client.ts", "mcp/server.ts"],
       thresholds: {
         "lib/parser/**": { lines: 80, functions: 80, branches: 75, statements: 80 },
         "lib/dashboard/token.ts": { lines: 90, functions: 90, branches: 85, statements: 90 },

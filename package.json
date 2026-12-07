@@ -18,9 +18,11 @@
     "db:migrate": "node scripts/migrate.mjs",
     "telegram:set-webhook": "node scripts/set-webhook.mjs",
     "seed:demo": "node scripts/seed-demo.mjs",
-    "gemini:smoke": "node scripts/gemini-smoke.mjs"
+    "gemini:smoke": "node scripts/gemini-smoke.mjs",
+    "mcp": "tsx mcp/server.ts"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "next": "^16.5.0",
     "postgres": "^4.0.0",
     "react": "19.3.0",
@@ -37,6 +39,7 @@
     "eslint": "^9",
     "eslint-config-next": "^16.5.0",
     "tailwindcss": "^4.3.3",
+    "tsx": "^4.23.15",
     "typescript": "^5.9.0",
     "vitest": "^5.1.0"
   }
